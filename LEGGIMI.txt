@@ -85,6 +85,7 @@ VERSIONI
   cambiabile dalla riga, to-do trascinabili e allungabili nella griglia dell'agenda (restano fissati a quell'orario,
   segnati con la puntina), eliminazione dei to-do con "Annulla", completati eliminabili uno per uno o tutti insieme
   e rimettibili da fare.
+- 2.1.1: il logo del progetto diventa anche l'icona della pagina nel browser e dell'app installata.
   Regola per le prossime: 2.1, 2.2 per piccoli miglioramenti; 3.0 per cambi grandi.
 
 VERSIONI SU GITHUB
