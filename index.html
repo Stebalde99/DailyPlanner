@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piano della giornata</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d7468">
+<meta name="theme-color" content="#1d4ed8">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,14 +14,14 @@
 <style>
 /* Layout: agenda a sinistra (cosa sto facendo e come è fatta la giornata), pannelli di gestione a destra. */
 :root {
-  --bg: #f1f4f3;
+  --bg: #f2f4fa;
   --surface: #ffffff;
-  --ink: #16211f;
-  --muted: #5d6d69;
-  --line: #d9e0de;
-  --accent: #0d7468;
+  --ink: #121a2e;
+  --muted: #566079;
+  --line: #d9deec;
+  --accent: #1d4ed8;
   --accent-ink: #ffffff;
-  --event: #3a4f8c;
+  --event: #a87400;
   --warn: #b4540a;
   --bad: #b3261e;
   --ok: #1d7a43;
@@ -32,14 +32,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1716; --surface: #172220; --ink: #e6efed; --muted: #9bb0ab; --line: #2a3a37;
-    --accent: #3fb8a8; --accent-ink: #06201c; --event: #8fa5ee; --warn: #f0a15a; --bad: #f2877f; --ok: #6fd39a;
+    --bg: #0c1220; --surface: #141c2e; --ink: #e8eefc; --muted: #9aa8c7; --line: #27324d;
+    --accent: #7aa2ff; --accent-ink: #08122e; --event: #f5c542; --warn: #f0a15a; --bad: #f2877f; --ok: #6fd39a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1716; --surface: #172220; --ink: #e6efed; --muted: #9bb0ab; --line: #2a3a37;
-  --accent: #3fb8a8; --accent-ink: #06201c; --event: #8fa5ee; --warn: #f0a15a; --bad: #f2877f; --ok: #6fd39a;
+  --bg: #0c1220; --surface: #141c2e; --ink: #e8eefc; --muted: #9aa8c7; --line: #27324d;
+  --accent: #7aa2ff; --accent-ink: #08122e; --event: #f5c542; --warn: #f0a15a; --bad: #f2877f; --ok: #6fd39a;
   color-scheme: dark;
 }
 
@@ -165,13 +165,67 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 .btn.warn { border-color: var(--warn); color: var(--warn); }
 ol.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.btn.icon { padding: 7px 9px; display: inline-flex; align-items: center; }
+.swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
+.swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); cursor: pointer; padding: 0; }
+.swatch.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+
+/* pannelli */
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 60px; }
+.col.empty { border: 2px dashed var(--line); border-radius: 12px; min-height: 90px; }
+.phead { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+.panel.collapsed .phead { margin-bottom: 0; }
+.panel.collapsed .pbody { display: none; }
+.ptitle { flex: 1; min-width: 0; }
+.ptitle small { font: 400 13px var(--font-body); color: var(--muted); margin-left: 6px; }
+.sum { display: none; font: 400 13px var(--font-body); color: var(--muted); margin-left: 8px; }
+.panel.collapsed .sum { display: inline; }
+.phandle { cursor: grab; color: var(--muted); user-select: none; padding: 0 2px; }
+.pctl { display: inline-flex; gap: 2px; }
+.pbtn { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 1px 7px; cursor: pointer; color: var(--muted); font: 15px/1.3 var(--font-body); }
+.pbtn:hover { border-color: var(--line); color: var(--ink); }
+.panel.dragging-panel { opacity: 0.45; }
+.panel.drop-before { box-shadow: 0 -4px 0 var(--accent); }
+.panel.drop-after { box-shadow: 0 4px 0 var(--accent); }
+.col.drop-end { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.tools { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.btn.small.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* agenda a griglia */
+.tgrid { position: relative; user-select: none; }
+.tgrid .hl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.tgrid .hl span { position: absolute; top: -9px; left: 0; background: var(--surface); padding-right: 5px; font: 12px var(--font-mono); color: var(--muted); }
+.gcol { position: absolute; left: 50px; right: 0; top: 0; bottom: 0; }
+.goff { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--line) 35%, transparent); }
+.gblk { position: absolute; border-radius: 8px; padding: 4px 8px; overflow: hidden; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); font-size: 13px; line-height: 1.25; }
+.gblk.event { border-left-color: var(--event); background: color-mix(in srgb, var(--event) 20%, var(--surface)); cursor: grab; touch-action: none; }
+.gblk.event.locked { cursor: default; touch-action: auto; }
+.gblk.break { border-left-color: var(--line); background: var(--bg); color: var(--muted); }
+.gblk.active { outline: 2px solid var(--accent); }
+.gblk.past { opacity: 0.55; }
+.gblk .gt { font-weight: 600; overflow-wrap: anywhere; padding-right: 18px; }
+.gblk .gm { font: 11px var(--font-mono); color: var(--muted); }
+.gblk.short .gm { display: none; }
+.gblk.dragging { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); z-index: 5; cursor: grabbing; }
+.gdel { position: absolute; top: 1px; right: 3px; border: 0; background: transparent; font-size: 17px; line-height: 1; cursor: pointer; color: var(--muted); padding: 2px 5px; }
+.gdel:hover { color: var(--bad); }
+.grs { position: absolute; left: 0; right: 0; bottom: 0; height: 9px; cursor: ns-resize; }
+.gplay { position: absolute; top: 3px; right: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 6px; font-size: 11px; cursor: pointer; padding: 1px 5px; }
+.gnow { position: absolute; left: 0; right: 0; border-top: 2px solid var(--bad); z-index: 3; pointer-events: none; }
+.gnow span { position: absolute; left: 0; top: -10px; font: 600 11px var(--font-mono); color: var(--bad); background: var(--surface); padding-right: 3px; }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .logo { flex: none; }
+.ver { font: 500 12px var(--font-mono); color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+#openGoogle.okcheck { color: var(--ok); border-color: var(--ok); font-weight: 700; font-size: 17px; padding-inline: 14px; }
 
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1>Piano della giornata</h1><span id="dateLabel"></span></div>
+    <div class="brand"><svg class="logo" width="44" height="44" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><rect x="110" y="120" width="292" height="62" rx="18" fill="#fff"/><rect x="110" y="206" width="200" height="62" rx="18" fill="#fff" opacity=".78"/><rect x="110" y="292" width="250" height="62" rx="18" fill="#fff" opacity=".55"/><circle cx="378" cy="381" r="46" fill="#f5b800"/><path d="M356 381l16 16 28-32" stroke="#1d4ed8" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Piano della giornata <small class="ver">v2.0</small></h1><span id="dateLabel"></span></div></div>
     <nav class="nav" aria-label="Giorno">
       <button type="button" class="btn" id="prev" aria-label="Giorno precedente">‹</button>
       <button type="button" class="btn" id="today">Oggi</button>
@@ -180,59 +234,67 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     <div class="top-actions">
       <button type="button" class="btn" id="openGoogle">Collega Google</button>
       <button type="button" class="btn" id="openMails">Mail in coda <span class="badge" id="mailBadge">0</span></button>
-      <button type="button" class="btn ghost" id="openSettings">Impostazioni</button>
+      <button type="button" class="btn ghost icon" id="openSettings" aria-label="Impostazioni" title="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
     </div>
   </header>
 
   <section id="summary" class="summary" aria-label="Riepilogo del giorno"></section>
 
+  <section id="now" class="card now" aria-live="polite"></section>
+
   <main class="grid">
-    <div class="col-main">
-      <section id="now" class="card now" aria-live="polite"></section>
-      <section class="card"><h3>Agenda <small id="agendaNote"></small></h3><div id="agenda" class="agenda"></div></section>
+    <div class="col" id="colA">
+      <section class="card panel" data-panel="agenda">
+        <h3 class="phead"><span class="ptitle">Agenda <small id="agendaNote"></small><span class="sum" id="sumAgenda"></span></span></h3>
+        <div class="pbody"><div id="agendaTools" class="tools"></div><div id="agenda" class="agenda"></div></div>
+      </section>
     </div>
-    <aside class="col-side">
-      <section class="card">
-        <h3>To-do <small id="learnNote"></small></h3>
-        <form id="taskForm" class="inline">
-          <label class="f full">Nuovo task<input type="text" id="tTitle" required maxlength="140" placeholder="Es. Preparare il preventivo"></label>
-          <label class="f third">Durata (minuti)<input type="number" id="tEst" min="5" step="5" value="30" required></label>
-          <label class="f third">Priorità<select id="tPrio"><option value="3">Alta</option><option value="2" selected>Media</option><option value="1">Bassa</option></select></label>
-          <label class="f third">Scadenza<input type="date" id="tDue"></label>
-          <button class="btn primary full" type="submit">Aggiungi alla to-do</button>
-        </form>
-        <div id="tasks" class="list"></div>
-      </section>
-
-      <section class="card">
-        <h3>Mail in coda <small>compaiono a fine task</small></h3>
-        <div id="mails" class="list"></div>
-        <details class="more">
-          <summary>Aggiungi o simula una mail</summary>
-          <form id="mailForm" class="inline" style="margin-top:10px">
-            <label class="f half">Da<input type="text" id="mFrom" placeholder="nome@azienda.it"></label>
-            <label class="f half">Oggetto<input type="text" id="mSubj" required></label>
-            <label class="f full">Testo<textarea id="mBody"></textarea></label>
-            <button class="btn primary half" type="submit">Metti in coda</button>
-            <button class="btn half" type="button" id="simMail">Simula mail casuale</button>
+    <div class="col" id="colB">
+      <section class="card panel" data-panel="tasks">
+        <h3 class="phead"><span class="ptitle">To-do <small id="learnNote"></small><span class="sum" id="sumTasks"></span></span></h3>
+        <div class="pbody">
+          <form id="taskForm" class="inline">
+            <label class="f full">Nuovo task<input type="text" id="tTitle" required maxlength="140" placeholder="Es. Preparare il preventivo"></label>
+            <label class="f third">Durata (minuti)<input type="number" id="tEst" min="5" step="5" value="30" required></label>
+            <label class="f third">Priorità<select id="tPrio"><option value="3">Alta</option><option value="2" selected>Media</option><option value="1">Bassa</option></select></label>
+            <label class="f third">Scadenza<input type="date" id="tDue"></label>
+            <button class="btn primary full" type="submit">Aggiungi alla to-do</button>
           </form>
-          <p class="hint">Qui le mail si inseriscono a mano. Con Gmail o Outlook collegati arriveranno da sole.</p>
-        </details>
+          <div id="tasks" class="list"></div>
+        </div>
       </section>
 
-      <section class="card">
-        <h3>Calendario</h3>
-        <form id="eventForm" class="inline">
-          <label class="f full">Appuntamento<input type="text" id="eTitle" required maxlength="140"></label>
-          <label class="f third">Data<input type="date" id="eDate" required></label>
-          <label class="f third">Inizio<input type="time" id="eStart" value="10:00" required></label>
-          <label class="f third">Fine<input type="time" id="eEnd" value="11:00" required></label>
-          <button class="btn primary full" type="submit">Aggiungi appuntamento</button>
-        </form>
-        <label class="f file">Importa un file .ics (Google Calendar, Outlook, Apple)<input type="file" id="ics" accept=".ics,text/calendar"></label>
-        <p class="hint">Dal file .ics vengono letti gli eventi singoli con orario. Gli eventi ricorrenti e quelli di tutto il giorno non sono importati.</p>
+      <section class="card panel" data-panel="mails">
+        <h3 class="phead"><span class="ptitle">Mail in coda <small>compaiono a fine task</small><span class="sum" id="sumMails"></span></span></h3>
+        <div class="pbody">
+          <div id="mails" class="list"></div>
+          <details class="more">
+            <summary>Aggiungi o simula una mail</summary>
+            <form id="mailForm" class="inline" style="margin-top:10px">
+              <label class="f half">Da<input type="text" id="mFrom" placeholder="nome@azienda.it"></label>
+              <label class="f half">Oggetto<input type="text" id="mSubj" required></label>
+              <label class="f full">Testo<textarea id="mBody"></textarea></label>
+              <button class="btn primary half" type="submit">Metti in coda</button>
+              <button class="btn half" type="button" id="simMail">Simula mail casuale</button>
+            </form>
+            <p class="hint">Qui le mail si inseriscono a mano. Con Gmail collegato arrivano da sole.</p>
+          </details>
+        </div>
       </section>
-    </aside>
+
+      <section class="card panel" data-panel="calendar">
+        <h3 class="phead"><span class="ptitle">Calendario</span></h3>
+        <div class="pbody">
+          <form id="eventForm" class="inline">
+            <label class="f full">Appuntamento<input type="text" id="eTitle" required maxlength="140"></label>
+            <label class="f third">Data<input type="date" id="eDate" required></label>
+            <label class="f third">Inizio<input type="time" id="eStart" value="10:00" required></label>
+            <label class="f third">Fine<input type="time" id="eEnd" value="11:00" required></label>
+            <button class="btn primary full" type="submit">Aggiungi appuntamento</button>
+          </form>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="note">
@@ -471,9 +533,12 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
   'use strict';
   const L = typeof module !== 'undefined' && module.exports ? require('./logic.js') : root.Logic;
 
-  const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly';
+  const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.appdata';
   const CAL = 'https://www.googleapis.com/calendar/v3';
   const GM = 'https://gmail.googleapis.com/gmail/v1';
+  const DRV = 'https://www.googleapis.com/drive/v3';
+  const UP = 'https://www.googleapis.com/upload/drive/v3';
+  const FILE_NAME = 'giornata-data.json';
 
   /* ---------- calendario ---------- */
   function parseCalendarItems(items) {
@@ -558,10 +623,18 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     };
   }
 
+  const TZ = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const isoAt = (d, t) => { const [y, m, dd] = d.split('-').map(Number); const [h, mi] = t.split(':').map(Number); return new Date(y, m - 1, dd, h, mi).toISOString(); };
+
   /* ---------- chiamate alle API (token di accesso preso da getToken) ---------- */
   function makeApi(getToken, fetchFn) {
-    async function call(url) {
-      const res = await fetchFn(url, { headers: { Authorization: 'Bearer ' + getToken() } });
+    async function call(url, method, body, raw) {
+      const headers = { Authorization: 'Bearer ' + getToken() };
+      const opts = { headers };
+      if (method) opts.method = method;
+      if (raw) { headers['Content-Type'] = raw.type; opts.body = raw.body; }
+      else if (body) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+      const res = await fetchFn(url, opts);
       if (!res.ok) {
         let msg = '';
         try { const j = await res.json(); msg = (j.error && j.error.message) || ''; } catch (e) { /* risposta senza corpo */ }
@@ -569,6 +642,7 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
         err.status = res.status;
         throw err;
       }
+      if (res.status === 204) return null;
       return res.json();
     }
     return {
@@ -590,6 +664,36 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
         return (j.messages || []).map((m) => m.id);
       },
       message: (id) => call(`${GM}/users/me/messages/${encodeURIComponent(id)}?format=full`),
+      createEvent(ev) {
+        return call(`${CAL}/calendars/primary/events`, 'POST', {
+          summary: ev.title,
+          start: { dateTime: isoAt(ev.date, ev.start), timeZone: TZ() },
+          end: { dateTime: isoAt(ev.date, ev.end), timeZone: TZ() },
+        });
+      },
+      updateEvent(id, ev) {
+        return call(`${CAL}/calendars/primary/events/${encodeURIComponent(id)}`, 'PATCH', {
+          start: { dateTime: isoAt(ev.date, ev.start), timeZone: TZ() },
+          end: { dateTime: isoAt(ev.date, ev.end), timeZone: TZ() },
+        });
+      },
+      /* Drive: file nascosto nella cartella dati dell'app (visibile solo a questa app) */
+      async driveFind() {
+        const q = new URLSearchParams({ spaces: 'appDataFolder', q: `name='${FILE_NAME}'`, fields: 'files(id,modifiedTime)', pageSize: '1' });
+        const j = await call(`${DRV}/files?${q}`);
+        return (j.files || [])[0] || null;
+      },
+      driveRead: (id) => call(`${DRV}/files/${encodeURIComponent(id)}?alt=media`),
+      driveCreate(doc) {
+        const b = 'giornata' + Math.random().toString(36).slice(2);
+        const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: FILE_NAME, parents: ['appDataFolder'] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(doc)}\r\n--${b}--`;
+        return call(`${UP}/files?uploadType=multipart&fields=id`, 'POST', null, { body, type: `multipart/related; boundary=${b}` });
+      },
+      driveUpdate: (id, doc) => call(`${UP}/files/${encodeURIComponent(id)}?uploadType=media&fields=id`, 'PATCH', doc),
+      async deleteEvent(id) {
+        try { await call(`${CAL}/calendars/primary/events/${encodeURIComponent(id)}`, 'DELETE'); }
+        catch (e) { if (e.status !== 404 && e.status !== 410) throw e; }
+      },
     };
   }
 
@@ -600,10 +704,81 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
 
 </script>
 <script>
+/* Unione dei dati tra dispositivi: task, impostazioni e stato delle mail.
+   Ogni task ha una data di ultima modifica (mod). Vince la modifica più recente, task per task.
+   Le eliminazioni sono ricordate con una "lapide" (tomb) così non tornano da un altro dispositivo. */
+(function (root) {
+  'use strict';
+
+  const FIELDS = ['id', 'title', 'est', 'prio', 'due', 'done', 'doneAt', 'spent', 'created', 'mailId', 'mod'];
+  const pickTask = (t) => { const o = {}; FIELDS.forEach((k) => { o[k] = t[k] === undefined ? null : t[k]; }); return o; };
+  const taskHash = (t) => JSON.stringify([t.title, t.est, t.prio, t.due || '', !!t.done, t.doneAt || 0, Math.round(t.spent || 0), t.mailId || null]);
+  const sortObj = (o) => { const r = {}; Object.keys(o || {}).sort().forEach((k) => { r[k] = o[k]; }); return r; };
+
+  /* documento salvato su Drive, con chiavi in ordine fisso per poter confrontare due versioni */
+  function buildDoc(s) {
+    return {
+      v: 1,
+      tasks: (s.tasks || []).map(pickTask).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+      tomb: sortObj(s.tomb),
+      settings: s.settings ? sortObj(s.settings) : null,
+      settingsMod: s.settingsMod || 0,
+      mailMod: sortObj(s.mailMod),
+    };
+  }
+
+  /* loc: stato locale, rem: documento su Drive (o null se non esiste ancora).
+     firstSync: questo dispositivo non ha mai sincronizzato; a parità di data adotta le impostazioni remote. */
+  function mergeSync(loc, rem, now, firstSync) {
+    now = now || Date.now();
+    const remote = rem || { tasks: [], tomb: {}, settings: null, settingsMod: 0, mailMod: {} };
+
+    const tomb = {};
+    [remote.tomb || {}, loc.tomb || {}].forEach((src) => {
+      for (const id in src) if (!(tomb[id] >= src[id])) tomb[id] = src[id];
+    });
+
+    const byId = new Map();
+    (remote.tasks || []).forEach((t) => byId.set(t.id, t));
+    (loc.tasks || []).forEach((t) => {
+      const r = byId.get(t.id);
+      if (!r || (t.mod || 0) >= (r.mod || 0)) byId.set(t.id, t);
+    });
+    const tasks = [];
+    byId.forEach((t, id) => {
+      if (tomb[id] !== undefined && tomb[id] >= (t.mod || 0)) return; // eliminato dopo l'ultima modifica
+      tasks.push(t);
+    });
+
+    const lm = loc.settingsMod || 0, rm = remote.settingsMod || 0;
+    const useLocal = lm > rm || (lm === rm && !(firstSync && rem && remote.settings));
+    const settings = useLocal ? loc.settings : (remote.settings || loc.settings);
+    const settingsMod = Math.max(lm, rm);
+
+    const mailMod = {};
+    [remote.mailMod || {}, loc.mailMod || {}].forEach((src) => {
+      for (const g in src) if (!mailMod[g] || src[g].mod >= mailMod[g].mod) mailMod[g] = src[g];
+    });
+
+    for (const id in tomb) if (tomb[id] < now - 60 * 86400000) delete tomb[id];
+    for (const g in mailMod) if (mailMod[g].mod < now - 30 * 86400000) delete mailMod[g];
+
+    return { tasks, tomb, settings, settingsMod, mailMod };
+  }
+
+  const api = { pickTask, taskHash, buildDoc, mergeSync };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SyncMerge = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 (function () {
   'use strict';
   const L = window.Logic;
-  const KEY = 'gestionale-giornata-v1';
+  const KEY = 'gestionale-giornata-v2';
+  const OLD_KEY = 'gestionale-giornata-v1'; // versione 1.0: i dati vengono copiati, l'originale non si tocca
+  const LEGACY_ACCENT = '#0d7468';
   const $ = (s) => document.querySelector(s);
   const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -637,14 +812,14 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
   const PRIO = { 3: 'Alta', 2: 'Media', 1: 'Bassa' };
 
   /* ---------- stato ---------- */
-  const DEFAULTS = { workStart: '09:00', workEnd: '18:00', lunch: true, lunchStart: '13:00', lunchEnd: '14:00', buffer: 5, autoCorrect: false, vip: '' };
+  const DEFAULTS = { workStart: '09:00', workEnd: '18:00', lunch: true, lunchStart: '13:00', lunchEnd: '14:00', buffer: 5, autoCorrect: false, vip: '', theme: 'auto', accent: '#1d4ed8', agendaView: 'grid', layout: null };
 
   function seed() {
     const t0 = L.ymd(new Date()), t1 = L.addDays(t0, 1);
     const now = Date.now();
     const ev = (title, start, end, date) => ({ id: uid(), title, start, end, date, sample: true });
     const tk = (title, est, prio, due) => ({ id: uid(), title, est, prio, due: due || '', done: false, spent: 0, startedAt: null, created: now, sample: true });
-    const S = { settings: { ...DEFAULTS }, tasks: [], events: [], mails: [], activeId: null, sample: true, google: { clientId: '', connected: false, last: 0 } };
+    const S = { settings: { ...DEFAULTS }, tasks: [], events: [], mails: [], activeId: null, sample: true, google: { clientId: '', connected: false, last: 0, deletes: [] }, drive: { fileId: '', tomb: {}, ids: [], settingsMod: 0, settingsH: '', mailMod: {}, last: 0 } };
     S.events.push(ev('Riunione di team', '10:00', '11:00', t0), ev('Call con il cliente', '15:00', '15:45', t0), ev('Pianificazione della settimana', '09:30', '10:30', t1));
     S.tasks.push(
       tk('Preparare il preventivo per il cliente', 90, 3, t0),
@@ -668,12 +843,14 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
 
   function load() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
       if (raw) {
         const s = JSON.parse(raw);
         s.settings = { ...DEFAULTS, ...(s.settings || {}) };
+        if ((s.settings.accent || '').toLowerCase() === LEGACY_ACCENT) s.settings.accent = DEFAULTS.accent;
         s.tasks = s.tasks || []; s.events = s.events || []; s.mails = s.mails || [];
-        s.google = { clientId: '', connected: false, last: 0, ...(s.google || {}) };
+        s.google = { clientId: '', connected: false, last: 0, deletes: [], ...(s.google || {}) };
+        s.drive = { fileId: '', tomb: {}, ids: [], settingsMod: 0, settingsH: '', mailMod: {}, last: 0, ...(s.drive || {}) };
         return s;
       }
     } catch (e) { /* stato non disponibile: si parte dall'esempio */ }
@@ -754,6 +931,7 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     const r = JSON.parse(sessionStorage.getItem('giornata-gtok') || 'null');
     if (r && r.exp > Date.now()) { G.tok = r.tok; G.exp = r.exp; }
   } catch (e) { /* sessione non disponibile */ }
+  const SCOPE_VER = 3; // 3 = mail (lettura) + eventi (lettura/scrittura) + dati dell'app su Drive
   const tokenValid = () => !!G.tok && Date.now() < G.exp - 60000;
   function setToken(tok, secs) {
     G.tok = tok; G.exp = Date.now() + (Number(secs) || 3600) * 1000;
@@ -763,6 +941,8 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     G.tok = ''; G.exp = 0;
     try { sessionStorage.removeItem('giornata-gtok'); } catch (e) { /* ignora */ }
   }
+
+  if (S.google.connected && S.google.scopeVer !== SCOPE_VER) clearToken(); // permessi cambiati: serve una nuova autorizzazione
 
   function loadGis() {
     return new Promise((resolve, reject) => {
@@ -795,7 +975,7 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
   function googleMsg(e) {
     const m = String((e && e.message) || '');
     if (e && e.status === 401) return 'La sessione Google è scaduta. Premi Riconnetti.';
-    if (e && e.status === 403) return 'Google ha rifiutato la richiesta. Controlla che Gmail API e Google Calendar API siano abilitate nel progetto e che il tuo indirizzo sia tra gli utenti di test. ' + m;
+    if (e && e.status === 403) return 'Google ha rifiutato la richiesta. Controlla che Gmail API e Google Calendar API siano abilitate, che il tuo indirizzo sia tra gli utenti di test e che tra gli ambiti ci siano calendar.events e drive.appdata (con Drive API abilitata). ' + m;
     if (m === 'popup_closed') return 'La finestra di accesso è stata chiusa prima di finire.';
     if (m === 'popup_failed_to_open') return 'Il browser ha bloccato la finestra di accesso. Consenti i popup per questo sito e riprova.';
     if (m === 'access_denied') return 'Hai negato l\'accesso a Google.';
@@ -817,15 +997,45 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     try {
       if (!tokenValid()) {
         if (!interactive) return;
-        await requestToken(S.google.connected ? '' : 'consent');
+        await requestToken(S.google.connected && S.google.scopeVer === SCOPE_VER ? '' : 'consent');
       }
+      // i dati di esempio spariscono al primo collegamento, prima di sincronizzare con Drive
+      if (S.sample) {
+        S.tasks = S.tasks.filter((t) => !t.sample); S.events = S.events.filter((x) => !x.sample); S.mails = S.mails.filter((m) => !m.sample);
+        S.drive.ids = S.drive.ids.filter((id) => S.tasks.some((t) => t.id === id));
+        S.sample = false;
+      }
+      await driveSync();
       const api = GS.makeApi(() => G.tok, (u, o) => fetch(u, o));
       const t0 = new Date(); t0.setHours(0, 0, 0, 0);
       const t1 = new Date(t0); t1.setDate(t1.getDate() + 10);
-      const [items, ids] = await Promise.all([api.events(t0.toISOString(), t1.toISOString()), api.unreadIds()]);
+      const today = L.ymd(t0), end = L.ymd(t1);
 
+      // 1) invio a Google di ciò che è stato creato o eliminato nell'app
+      for (const gid of (S.google.deletes || []).slice()) {
+        try { await api.deleteEvent(gid); S.google.deletes = S.google.deletes.filter((x) => x !== gid); }
+        catch (err) { if (err.status === 401 || err.status === 403) throw err; }
+      }
+      for (const e of S.events.filter((x) => x.origin === 'app' && !x.gid && x.date >= today && (x.pushFail || 0) < 3)) {
+        try { const r = await api.createEvent(e); e.gid = r.id; }
+        catch (err) { if (err.status === 401 || err.status === 403) throw err; e.pushFail = (e.pushFail || 0) + 1; }
+      }
+
+      for (const e of S.events.filter((x) => x.origin === 'app' && x.gid && x.dirty)) {
+        try { await api.updateEvent(e.gid, e); delete e.dirty; }
+        catch (err) { if (err.status === 401 || err.status === 403) throw err; }
+      }
+
+      // 2) lettura da Google
+      const [items, ids] = await Promise.all([api.events(t0.toISOString(), t1.toISOString()), api.unreadIds()]);
       const evs = GS.parseCalendarItems(items);
-      S.events = S.events.filter((e) => !e.gid).concat(evs.map((e) => ({ id: uid(), ...e })));
+      const prev = new Map(S.events.filter((e) => e.gid).map((e) => [e.gid, e]));
+      const merged = evs.map((e) => {
+        const p = prev.get(e.gid);
+        const keep = p && p.dirty ? { date: p.date, start: p.start, end: p.end, dirty: true } : {}; // spostamento non ancora inviato
+        return { ...e, ...keep, id: p ? p.id : uid(), origin: p && p.origin === 'app' ? 'app' : 'google' };
+      });
+      S.events = S.events.filter((e) => !e.gid || e.date >= end).concat(merged);
 
       const idset = new Set(ids);
       const known = new Set(S.mails.filter((m) => m.gid).map((m) => m.gid));
@@ -838,15 +1048,13 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
         msgs.forEach((msg) => {
           const m = { id: uid(), ...GS.parseGmailMessage(msg), state: 'queue' };
           m.cls = L.classifyMail(m, S.settings);
+          const seen = S.drive.mailMod[m.gid]; // già gestita da un altro dispositivo
+          if (seen) m.state = seen.s;
           S.mails.push(m);
-          added++;
+          if (m.state === 'queue') added++;
         });
       }
-      if (S.sample) {
-        S.tasks = S.tasks.filter((t) => !t.sample); S.events = S.events.filter((x) => !x.sample); S.mails = S.mails.filter((m) => !m.sample);
-        S.sample = false;
-      }
-      S.google.connected = true; S.google.last = Date.now();
+      S.google.connected = true; S.google.scopeVer = SCOPE_VER; S.google.last = Date.now();
       if (interactive || added) toast(`Sincronizzato: ${evs.length} appuntamenti, ${added} nuove mail`);
     } catch (e) {
       if (e && e.status === 401) clearToken();
@@ -863,15 +1071,106 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     clearToken();
     S.events = S.events.filter((e) => !e.gid);
     S.mails = S.mails.filter((m) => !(m.gid && m.state === 'queue'));
-    S.google.connected = false; S.google.last = 0; G.error = '';
+    S.google.connected = false; S.google.last = 0; G.error = ''; S.drive.fileId = ''; S.drive.last = 0;
     commit();
     toast('Google scollegato');
   }
 
+  /* dopo una modifica locale agli appuntamenti: invia subito se la sessione è attiva */
+  function afterLocalChange() {
+    if (!S.google.connected) return;
+    if (tokenValid()) syncGoogle(false);
+    else toast('Salvato. Sarà inviato a Google Calendar quando premi Riconnetti Google.');
+  }
+
+  /* ---------- dati sincronizzati con Drive ---------- */
+  const SY = window.SyncMerge;
+  const D = { busy: false, timer: null, error: '' };
+
+  /* segna la data di modifica di task, impostazioni e stato mail; ricorda i task eliminati */
+  function stamp() {
+    const d = S.drive, now = Date.now();
+    const cur = new Set(S.tasks.map((t) => t.id));
+    (d.ids || []).forEach((id) => { if (!cur.has(id)) d.tomb[id] = now; });
+    d.ids = [...cur];
+    S.tasks.forEach((t) => { const hh = SY.taskHash(t); if (t._h !== hh) { t.mod = now; t._h = hh; } });
+    const sh = JSON.stringify(S.settings);
+    if (!d.settingsH) d.settingsH = sh;
+    else if (sh !== d.settingsH) { d.settingsH = sh; d.settingsMod = now; }
+    S.mails.forEach((m) => {
+      if (m.gid && m.state !== 'queue') { const r = d.mailMod[m.gid]; if (!r || r.s !== m.state) d.mailMod[m.gid] = { s: m.state, mod: now }; }
+    });
+  }
+
+  function scheduleDrive() {
+    if (!(S.google.connected && S.google.scopeVer === SCOPE_VER && tokenValid())) return;
+    clearTimeout(D.timer);
+    D.timer = setTimeout(() => driveSync(), 4000);
+  }
+
+  function applyMerged(m) {
+    const d = S.drive;
+    const local = new Map(S.tasks.map((t) => [t.id, t]));
+    S.tasks = m.tasks.map((rt) => {
+      const l = local.get(rt.id);
+      const t = { ...(l || {}), ...rt, startedAt: l ? l.startedAt || null : null };
+      delete t.sample;
+      t._h = SY.taskHash(t);
+      return t;
+    });
+    const act = S.tasks.find((t) => t.id === S.activeId);
+    if (!act || act.done) { if (act) act.startedAt = null; S.activeId = null; }
+    d.tomb = m.tomb; d.ids = S.tasks.map((t) => t.id); d.mailMod = m.mailMod;
+    if (m.settings && JSON.stringify(SY.buildDoc({ settings: m.settings }).settings) !== JSON.stringify(SY.buildDoc({ settings: S.settings }).settings)) {
+      S.settings = { ...DEFAULTS, ...m.settings };
+      applyTheme();
+      applyLayout();
+    }
+    d.settingsMod = m.settingsMod; d.settingsH = JSON.stringify(S.settings);
+    S.mails.forEach((mm) => { if (mm.gid) { const r = m.mailMod[mm.gid]; if (r && r.s !== mm.state) mm.state = r.s; } });
+  }
+
+  async function driveSync() {
+    if (D.busy || !S.google.connected || !tokenValid()) return;
+    D.busy = true; D.error = '';
+    try {
+      const api = GS.makeApi(() => G.tok, (u, o) => fetch(u, o));
+      stamp();
+      const d = S.drive;
+      let file = d.fileId ? { id: d.fileId } : await api.driveFind();
+      let remote = null;
+      if (file) {
+        try { remote = await api.driveRead(file.id); }
+        catch (e) {
+          if (e.status !== 404) throw e;
+          file = await api.driveFind();
+          remote = file ? await api.driveRead(file.id) : null;
+        }
+      }
+      const loc = { tasks: S.tasks.map(SY.pickTask), tomb: d.tomb, settings: S.settings, settingsMod: d.settingsMod, mailMod: d.mailMod };
+      const m = SY.mergeSync(loc, remote, Date.now(), !d.last && !!remote);
+      applyMerged(m);
+      const doc = SY.buildDoc(m);
+      if (!file) { const r = await api.driveCreate(doc); d.fileId = r.id; }
+      else {
+        d.fileId = file.id;
+        if (!remote || JSON.stringify(SY.buildDoc(remote)) !== JSON.stringify(doc)) await api.driveUpdate(file.id, doc);
+      }
+      d.last = Date.now();
+    } catch (e) {
+      if (e && e.status === 401) clearToken();
+      D.error = googleMsg(e);
+    } finally {
+      D.busy = false;
+      save(); renderAll();
+    }
+  }
+
   function googleLabel() {
-    if (!S.google.connected) return 'Collega Google';
-    if (G.syncing) return 'Google · sincronizzo…';
-    return tokenValid() ? `Google · ${fmtTime(S.google.last)}` : 'Riconnetti Google';
+    if (!S.google.connected) return { text: 'Collega Google' };
+    if (G.syncing) return { text: '…', title: 'Sincronizzazione in corso' };
+    if (tokenValid()) return { text: '✓', ok: true, title: `Google collegato, dati aggiornati alle ${fmtTime(S.google.last)}` };
+    return { text: 'Riconnetti Google' };
   }
 
   function googleSheet() {
@@ -881,7 +1180,10 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     if (g.connected) {
       sheet.append(
         h('p', { style: 'margin:0' }, tokenValid() ? `Collegato. Ultima sincronizzazione alle ${fmtTime(g.last)}.` : 'La sessione è scaduta: premi Riconnetti per sincronizzare di nuovo.'),
-        h('p', { class: 'hint', style: 'margin:0' }, 'L\'app legge gli appuntamenti dei prossimi 10 giorni dal calendario principale e le mail non lette degli ultimi 2 giorni. Non modifica nulla su Google: archiviare nell\'app non archivia in Gmail.'),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Calendario: legge i prossimi 10 giorni del calendario principale e scrive su Google gli appuntamenti che crei o elimini qui. Quelli creati su Google si modificano su Google. Mail: sola lettura delle non lette degli ultimi 2 giorni; archiviare qui non archivia in Gmail.'),
+        g.scopeVer !== SCOPE_VER ? h('p', { class: 'tag warn', style: 'white-space:normal;margin:0' }, 'Per inviare gli appuntamenti a Google serve una nuova autorizzazione: premi Riconnetti e accetta i permessi aggiornati.') : null,
+        h('p', { class: 'hint', style: 'margin:0' }, S.drive.last ? `Task e impostazioni sincronizzati con Google Drive alle ${fmtTime(S.drive.last)}: li ritrovi aprendo l'app da qualsiasi browser.` : 'Task e impostazioni non ancora sincronizzati con Google Drive.'),
+        D.error ? h('p', { class: 'tag bad', style: 'white-space:normal;margin:0' }, 'Drive: ' + D.error) : null,
         err,
         h('div', { class: 'foot' }, btn('Scollega', disconnectGoogle), btn('Chiudi', closeModal), btn(tokenValid() ? 'Sincronizza ora' : 'Riconnetti', () => syncGoogle(true), 'primary')));
       return sheet;
@@ -910,7 +1212,7 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
 
 
   /* ---------- aggiornamento ---------- */
-  function commit() { save(); renderAll(); }
+  function commit() { stamp(); save(); renderAll(); scheduleDrive(); }
 
   let toastTimer = null;
   function toast(msg) {
@@ -989,8 +1291,144 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     }
   }
 
-  /* ---------- render: agenda ---------- */
+  /* ---------- agenda: griglia oraria (trascinabile) ed elenco ---------- */
+  const PX = 1.2; // pixel per minuto
+
+  function deleteEvent(e) {
+    const pushDelete = e.origin === 'app' && e.gid;
+    if (pushDelete) S.google.deletes = (S.google.deletes || []).concat(e.gid);
+    S.events = S.events.filter((x) => x.id !== e.id);
+    commit();
+    if (pushDelete) afterLocalChange();
+  }
+
+  function moveEvent(e, ns, ne) {
+    e.start = L.toHHMM(ns); e.end = L.toHHMM(ne);
+    const push = e.origin === 'app' && e.gid;
+    if (push) e.dirty = true;
+    commit();
+    if (push) afterLocalChange();
+  }
+
+  function renderAgendaTools() {
+    const box = $('#agendaTools'); box.replaceChildren();
+    const cur = S.settings.agendaView || 'grid';
+    const set = (v) => { S.settings.agendaView = v; stamp(); save(); renderAgenda(); scheduleDrive(); };
+    box.append(
+      h('button', { type: 'button', class: 'btn small' + (cur === 'grid' ? ' on' : ''), 'aria-pressed': String(cur === 'grid'), onclick: () => set('grid') }, 'Griglia'),
+      h('button', { type: 'button', class: 'btn small' + (cur === 'list' ? ' on' : ''), 'aria-pressed': String(cur === 'list'), onclick: () => set('list') }, 'Elenco'),
+      cur === 'grid' ? h('span', { class: 'm hint', style: 'margin:0 0 0 6px;align-self:center' }, 'Trascina un appuntamento per spostarlo, il bordo inferiore per cambiarne la durata.') : null);
+  }
+
+  function enableDrag(el, e) {
+    let mode = null, y0 = 0, s0 = 0, e0 = 0, ns = 0, ne = 0;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const paint = () => {
+      const t = el.querySelector('.gm');
+      el.style.top = (ns - el.__rs) * PX + 'px';
+      el.style.height = Math.max(20, (ne - ns) * PX) + 'px';
+      if (t) t.textContent = `${L.toHHMM(ns)}–${L.toHHMM(ne)}`;
+    };
+    const finish = (apply) => {
+      if (!mode) return;
+      mode = null; view.dragging = false;
+      el.classList.remove('dragging');
+      if (apply && (ns !== s0 || ne !== e0)) moveEvent(e, ns, ne); else renderAgenda();
+    };
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button > 0 || ev.target.closest('.gdel')) return;
+      mode = ev.target.classList.contains('grs') ? 'resize' : 'move';
+      y0 = ev.clientY; s0 = ns = L.toMin(e.start); e0 = ne = L.toMin(e.end);
+      view.dragging = true;
+      try { el.setPointerCapture(ev.pointerId); } catch (err) { /* ignora */ }
+      el.classList.add('dragging');
+      el.focus();
+      ev.preventDefault();
+    });
+    el.addEventListener('pointermove', (ev) => {
+      if (!mode) return;
+      const dm = Math.round((ev.clientY - y0) / PX / 5) * 5;
+      if (mode === 'move') { ns = clamp(s0 + dm, 0, 1440 - (e0 - s0)); ne = ns + (e0 - s0); }
+      else { ns = s0; ne = clamp(e0 + dm, s0 + 5, 1439); }
+      paint();
+    });
+    el.addEventListener('pointerup', () => finish(true));
+    el.addEventListener('pointercancel', () => finish(false));
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+      ev.preventDefault();
+      const step = (ev.shiftKey ? 15 : 5) * (ev.key === 'ArrowUp' ? -1 : 1);
+      const a = L.toMin(e.start), b = L.toMin(e.end);
+      if (ev.altKey) { const nb = Math.max(a + 5, Math.min(1439, b + step)); if (nb !== b) moveEvent(e, a, nb); }
+      else { const na = Math.max(0, Math.min(1440 - (b - a), a + step)); if (na !== a) moveEvent(e, na, na + (b - a)); }
+      const again = document.querySelector(`.gblk[data-eid="${e.id}"]`); if (again) again.focus();
+    });
+  }
+
+  function gridBlock(it, rs, past) {
+    const top = (it.start - rs) * PX, hgt = Math.max(20, (it.end - it.start) * PX);
+    const w = 100 / it._lanes;
+    const style = `top:${top}px;height:${hgt}px;left:${it._lane * w}%;width:calc(${w}% - 3px)`;
+    const cls = 'gblk ' + it.kind + (it.active ? ' active' : '') + (past ? ' past' : '') + (hgt < 44 ? ' short' : '');
+    if (it.kind === 'break') return h('div', { class: cls, style }, h('div', { class: 'gt' }, 'Pausa pranzo'));
+    const label = `${L.toHHMM(it.start)}–${L.toHHMM(it.end)}`;
+    if (it.kind === 'event') {
+      const e = it.ref, locked = e.origin === 'google';
+      const el = h('div', {
+        class: cls + (locked ? ' locked' : ''), style, tabindex: '0', 'data-eid': e.id, 'aria-label': `${e.title}, ${label}`,
+        title: locked ? 'Evento di Google: si modifica su Google' : 'Trascina per spostare. Frecce su e giù per muovere di 5 minuti, con Alt per cambiare la durata.',
+      },
+      h('div', { class: 'gt' }, e.title),
+      h('div', { class: 'gm' }, label),
+      locked ? null : h('button', { type: 'button', class: 'gdel', 'aria-label': 'Elimina ' + e.title, onclick: () => deleteEvent(e) }, '×'),
+      locked ? null : h('div', { class: 'grs' }));
+      el.__rs = rs;
+      if (!locked) enableDrag(el, e);
+      return el;
+    }
+    const t = it.ref;
+    return h('div', { class: cls, style },
+      h('div', { class: 'gt' }, t.title),
+      h('div', { class: 'gm' }, `${label} · ${fmtDur(it.end - it.start)}`),
+      !it.active && view.date === P.today ? h('button', { type: 'button', class: 'gplay', 'aria-label': 'Avvia ' + t.title, onclick: () => startTask(t.id) }, '▶') : null);
+  }
+
+  function renderGrid(box, items, isToday, nowMin) {
+    const ws = L.toMin(S.settings.workStart), we = L.toMin(S.settings.workEnd);
+    let rs = ws, re = we;
+    items.forEach((it) => { rs = Math.min(rs, it.start); re = Math.max(re, it.end); });
+    rs = Math.max(0, Math.floor(rs / 60) * 60); re = Math.min(1440, Math.ceil(re / 60) * 60);
+    const grid = h('div', { class: 'tgrid', style: `height:${(re - rs) * PX}px` });
+    for (let m = rs; m <= re; m += 60) grid.append(h('div', { class: 'hl', style: `top:${(m - rs) * PX}px` }, h('span', null, L.toHHMM(m))));
+    const col = h('div', { class: 'gcol' });
+    if (ws > rs) col.append(h('div', { class: 'goff', style: `top:0;height:${(ws - rs) * PX}px` }));
+    if (we < re) col.append(h('div', { class: 'goff', style: `top:${(we - rs) * PX}px;height:${(re - we) * PX}px` }));
+
+    // elementi sovrapposti: affiancati in corsie
+    let cluster = null, clusterEnd = -1;
+    const clusters = [];
+    items.forEach((it) => {
+      if (!cluster || it.start >= clusterEnd) { cluster = []; clusters.push(cluster); clusterEnd = it.end; } else clusterEnd = Math.max(clusterEnd, it.end);
+      cluster.push(it);
+    });
+    clusters.forEach((cl) => {
+      const lanes = [];
+      cl.forEach((it) => {
+        let i = lanes.findIndex((end) => end <= it.start);
+        if (i < 0) { i = lanes.length; lanes.push(0); }
+        lanes[i] = it.end; it._lane = i;
+      });
+      cl.forEach((it) => { it._lanes = lanes.length; });
+    });
+    items.forEach((it) => col.append(gridBlock(it, rs, isToday && it.end <= nowMin)));
+    grid.append(col);
+    if (isToday && nowMin >= rs && nowMin <= re) grid.append(h('div', { class: 'gnow', style: `top:${(nowMin - rs) * PX}px` }, h('span', null, L.toHHMM(nowMin))));
+    box.append(grid);
+    if (!items.some((it) => it.kind === 'task' || it.kind === 'event')) box.append(h('p', { class: 'muted' }, 'Nessun impegno in questo giorno.'));
+  }
+
   function renderAgenda() {
+    if (view.dragging) return;
     const box = $('#agenda'); box.replaceChildren();
     const d = view.date;
     const now = new Date();
@@ -999,13 +1437,14 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     const ws = L.toMin(S.settings.workStart), we = L.toMin(S.settings.workEnd);
     const items = P.days[d];
     $('#agendaNote').textContent = `${S.settings.workStart}–${S.settings.workEnd}`;
+    renderAgendaTools();
     if (!items) { box.append(h('p', { class: 'muted' }, 'Questo giorno è oltre i 10 giorni pianificati.')); return; }
+    if ((S.settings.agendaView || 'grid') === 'grid') { renderGrid(box, items, isToday, nowMin); return; }
 
     let cursor = isToday ? Math.max(ws, Math.ceil(nowMin / 5) * 5) : ws;
     let nowShown = false;
     const nowRow = () => h('div', { class: 'nowline' }, `ora ${L.toHHMM(nowMin)}`);
     const gap = (a, b) => h('div', { class: 'row gap' }, h('span', { class: 't' }, `${L.toHHMM(a)}–${L.toHHMM(b)}`), h('span', null, `Libero · ${fmtDur(b - a)}`));
-
     for (const it of items) {
       if (isToday && !nowShown && it.start >= nowMin) { box.append(nowRow()); nowShown = true; }
       if (it.start - cursor >= 15) box.append(gap(cursor, it.start));
@@ -1017,14 +1456,22 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     if (!items.some((i) => i.kind === 'task' || i.kind === 'event')) box.append(h('p', { class: 'muted' }, 'Nessun impegno in questo giorno.'));
   }
 
+
   function itemRow(it, past) {
     const time = h('span', { class: 't' }, `${L.toHHMM(it.start)}–${L.toHHMM(it.end)}`);
     if (it.kind === 'break') return h('div', { class: 'row break' }, time, h('div', { class: 'b' }, h('strong', null, 'Pausa pranzo')));
     if (it.kind === 'event') {
       const e = it.ref;
+      const fromGoogle = e.origin === 'google';
+      const toApp = e.origin === 'app' && S.google.connected;
+      const onGoogle = !!e.gid;
       return h('div', { class: 'row event' + (past ? ' past' : '') }, time,
-        h('div', { class: 'b' }, h('strong', null, e.title), h('div', { class: 'm' }, `Appuntamento · ${fmtDur(it.end - it.start)}`)),
-        btn('Elimina', () => { S.events = S.events.filter((x) => x.id !== e.id); commit(); }, 'small ghost'));
+        h('div', { class: 'b' }, h('strong', null, e.title),
+          fromGoogle ? h('span', { class: 'tag' }, 'Google') : null,
+          toApp && onGoogle ? h('span', { class: 'tag ok' }, 'su Google') : null,
+          toApp && !onGoogle ? h('span', { class: 'tag warn' }, 'da inviare a Google') : null,
+          h('div', { class: 'm' }, `Appuntamento · ${fmtDur(it.end - it.start)}`)),
+        fromGoogle ? h('span', { class: 'm' }, 'Da Google') : btn('Elimina', () => deleteEvent(e), 'small ghost'));
     }
     const t = it.ref;
     const tags = [];
@@ -1126,10 +1573,22 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
   function settingsSheet() {
     const s = S.settings;
     const inp = (id, label, type, val, extra) => h('label', { class: 'f' }, label, h('input', { id, type, value: val, ...(extra || {}) }));
+    const ACCENTS = ['#1d4ed8', '#f5b800', '#0d7468', '#7c3aed', '#be185d', '#374151'];
+    const setAccent = (c) => {
+      S.settings.accent = c; save(); applyTheme();
+      sheet.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('on', b.dataset.c === c.toLowerCase()));
+      const pick = sheet.querySelector('#sAccent'); if (pick) pick.value = c;
+    };
+    const themeSel = h('select', { id: 'sTheme', onchange: (e) => { S.settings.theme = e.target.value; save(); applyTheme(); } },
+      [['auto', 'Automatico (segue browser e computer)'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(([v, l]) => h('option', { value: v, selected: (s.theme || 'auto') === v }, l)));
+    const swatches = h('div', { class: 'swatches' },
+      ACCENTS.map((c) => h('button', { type: 'button', class: 'swatch' + ((s.accent || '').toLowerCase() === c ? ' on' : ''), 'data-c': c, style: `background:${c}`, 'aria-label': 'Colore ' + c, onclick: () => setAccent(c) })),
+      h('input', { type: 'color', id: 'sAccent', value: s.accent || DEFAULTS.accent, 'aria-label': 'Colore personalizzato', oninput: (e) => setAccent(e.target.value) }));
     const sheet = h('form', { class: 'sheet', onsubmit: (e) => {
       e.preventDefault();
       const g = (id) => $('#' + id);
       S.settings = {
+        ...s,
         workStart: g('sWs').value || s.workStart, workEnd: g('sWe').value || s.workEnd,
         lunch: g('sLunch').checked, lunchStart: g('sLs').value || s.lunchStart, lunchEnd: g('sLe').value || s.lunchEnd,
         buffer: Math.max(0, parseInt(g('sBuf').value, 10) || 0), autoCorrect: g('sAuto').checked, vip: g('sVip').value,
@@ -1138,6 +1597,8 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     } },
     h('h2', null, 'Impostazioni'),
     h('div', { class: 'settings-grid' },
+      h('label', { class: 'f' }, 'Tema', themeSel),
+      h('div', { class: 'f' }, 'Colore principale', swatches),
       inp('sWs', 'Inizio giornata', 'time', s.workStart), inp('sWe', 'Fine giornata', 'time', s.workEnd),
       h('label', { class: 'check-l full' }, h('input', { id: 'sLunch', type: 'checkbox', checked: s.lunch }), 'Escludi la pausa pranzo'),
       inp('sLs', 'Inizio pausa', 'time', s.lunchStart), inp('sLe', 'Fine pausa', 'time', s.lunchEnd),
@@ -1149,6 +1610,150 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     return sheet;
   }
 
+  /* ---------- pannelli richiudibili e riordinabili ---------- */
+  const PANEL_IDS = ['agenda', 'tasks', 'mails', 'calendar'];
+  const PANEL_TITLES = { agenda: 'Agenda', tasks: 'To-do', mails: 'Mail in coda', calendar: 'Calendario' };
+  const defaultLayout = () => ({ cols: [['agenda'], ['tasks', 'mails', 'calendar']], collapsed: {} });
+
+  function normalizeLayout(l) {
+    const out = { cols: [[], []], collapsed: {} };
+    const seen = new Set();
+    ((l && l.cols) || []).slice(0, 2).forEach((ids, i) => (ids || []).forEach((id) => {
+      if (PANEL_IDS.includes(id) && !seen.has(id)) { seen.add(id); out.cols[i].push(id); }
+    }));
+    PANEL_IDS.forEach((id) => { if (!seen.has(id)) out.cols[id === 'agenda' ? 0 : 1].push(id); });
+    PANEL_IDS.forEach((id) => { if (l && l.collapsed && l.collapsed[id]) out.collapsed[id] = true; });
+    return out;
+  }
+  const layoutOf = () => { S.settings.layout = normalizeLayout(S.settings.layout); return S.settings.layout; };
+  const panelEl = (id) => document.querySelector(`.panel[data-panel="${id}"]`);
+
+  function applyLayout() {
+    const l = layoutOf();
+    [$('#colA'), $('#colB')].forEach((c, i) => {
+      l.cols[i].forEach((id) => c.append(panelEl(id)));
+      c.classList.toggle('empty', !l.cols[i].length);
+    });
+    PANEL_IDS.forEach((id) => {
+      const p = panelEl(id), closed = !!l.collapsed[id];
+      p.classList.toggle('collapsed', closed);
+      const b = p.querySelector('.pcollapse');
+      b.setAttribute('aria-expanded', String(!closed));
+      b.textContent = closed ? '▸' : '▾';
+      b.title = closed ? 'Espandi' : 'Riduci';
+      b.setAttribute('aria-label', `${closed ? 'Espandi' : 'Riduci'}: ${PANEL_TITLES[id]}`);
+    });
+  }
+
+  function layoutChanged() { stamp(); save(); applyLayout(); scheduleDrive(); }
+
+  function movePanel(id, dir) {
+    const l = layoutOf();
+    const ci = l.cols[0].includes(id) ? 0 : 1;
+    const arr = l.cols[ci], i = arr.indexOf(id);
+    if (dir === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+    else if (dir === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+    else if (dir === 'side') { arr.splice(i, 1); const o = l.cols[1 - ci]; o.splice(Math.min(i, o.length), 0, id); }
+    layoutChanged();
+    const b = panelEl(id).querySelector(`.pbtn[data-dir="${dir}"]`);
+    if (b) b.focus();
+  }
+
+  function dropPanel(id, targetId, colIdx, after) {
+    const l = layoutOf();
+    l.cols.forEach((arr) => { const i = arr.indexOf(id); if (i >= 0) arr.splice(i, 1); });
+    let ci = colIdx, at = null;
+    if (targetId) { ci = l.cols[0].includes(targetId) ? 0 : 1; at = l.cols[ci].indexOf(targetId) + (after ? 1 : 0); }
+    if (at === null) l.cols[ci].push(id); else l.cols[ci].splice(at, 0, id);
+    layoutChanged();
+  }
+
+  function toggleCollapsed(id) {
+    const l = layoutOf();
+    if (l.collapsed[id]) delete l.collapsed[id]; else l.collapsed[id] = true;
+    layoutChanged();
+  }
+
+  let dragId = null;
+  function clearDropMarks() {
+    document.querySelectorAll('.drop-before,.drop-after,.drop-end').forEach((e) => e.classList.remove('drop-before', 'drop-after', 'drop-end'));
+  }
+
+  function initPanels() {
+    PANEL_IDS.forEach((id) => {
+      const p = panelEl(id), head = p.querySelector('.phead');
+      const btnP = (dir, txt, title) => h('button', { type: 'button', class: 'pbtn', 'data-dir': dir, title, 'aria-label': `${title}: ${PANEL_TITLES[id]}`, onclick: () => movePanel(id, dir) }, txt);
+      head.prepend(h('span', {
+        class: 'phandle', draggable: 'true', title: 'Trascina per spostare il pannello', 'aria-hidden': 'true',
+        ondragstart: (ev) => { dragId = id; ev.dataTransfer.setData('text/plain', id); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setDragImage(p, 12, 12); } catch (e) { /* ignora */ } p.classList.add('dragging-panel'); },
+        ondragend: () => { dragId = null; p.classList.remove('dragging-panel'); clearDropMarks(); },
+      }, '⠿'));
+      head.append(h('span', { class: 'pctl' },
+        btnP('up', '↑', 'Sposta su'), btnP('down', '↓', 'Sposta giù'), btnP('side', '⇄', 'Sposta nell\'altra colonna'),
+        h('button', { type: 'button', class: 'pbtn pcollapse', onclick: () => toggleCollapsed(id) }, '▾')));
+      p.addEventListener('dragover', (ev) => {
+        if (!dragId || dragId === id) return;
+        ev.preventDefault(); ev.stopPropagation();
+        clearDropMarks();
+        const r = p.getBoundingClientRect();
+        p.classList.add(ev.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
+      });
+      p.addEventListener('drop', (ev) => {
+        if (!dragId || dragId === id) return;
+        ev.preventDefault(); ev.stopPropagation();
+        const r = p.getBoundingClientRect();
+        const after = ev.clientY >= r.top + r.height / 2;
+        const moved = dragId; dragId = null; clearDropMarks();
+        dropPanel(moved, id, 0, after);
+      });
+    });
+    [$('#colA'), $('#colB')].forEach((c, i) => {
+      c.addEventListener('dragover', (ev) => { if (!dragId) return; ev.preventDefault(); clearDropMarks(); c.classList.add('drop-end'); });
+      c.addEventListener('drop', (ev) => {
+        if (!dragId) return;
+        ev.preventDefault();
+        const moved = dragId; dragId = null; clearDropMarks();
+        dropPanel(moved, null, i, false);
+      });
+    });
+    applyLayout();
+  }
+
+  function renderSums() {
+    const set = (id, t) => { const e = $('#' + id); if (e) e.textContent = t; };
+    set('sumTasks', `${S.tasks.filter((t) => !t.done).length} da fare`);
+    set('sumMails', `${queuedMails().length} in coda`);
+    set('sumAgenda', `${((P && P.days[view.date]) || []).filter((i) => i.kind === 'task' || i.kind === 'event').length} impegni`);
+  }
+
+
+  /* ---------- tema ---------- */
+  let themeTouched = false;
+  function hexToRgb(hx) { const n = parseInt(hx.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  const rgbToHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  function applyTheme() {
+    const root = document.documentElement;
+    const t = S.settings.theme || 'auto';
+    if (t !== 'auto') { root.setAttribute('data-theme', t); themeTouched = true; }
+    else if (themeTouched) root.removeAttribute('data-theme');
+    const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    let base = (S.settings.accent || DEFAULTS.accent).toLowerCase();
+    if (base === LEGACY_ACCENT) base = DEFAULTS.accent;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (base === DEFAULTS.accent) {
+      root.style.removeProperty('--accent'); root.style.removeProperty('--accent-ink');
+      if (meta) meta.setAttribute('content', dark ? '#0c1220' : DEFAULTS.accent);
+      return;
+    }
+    let [r, g, b] = hexToRgb(base);
+    if (dark) { r += (255 - r) * 0.3; g += (255 - g) * 0.3; b += (255 - b) * 0.3; }
+    const c = rgbToHex(r, g, b);
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    root.style.setProperty('--accent', c);
+    root.style.setProperty('--accent-ink', lum > 0.55 ? '#0b1210' : '#ffffff');
+    if (meta) meta.setAttribute('content', base);
+  }
+
   /* ---------- ciclo di render ---------- */
   function replan() { P = L.plan(S, new Date()); }
   function renderHeader() {
@@ -1157,13 +1762,17 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
     $('#next').disabled = view.date >= L.addDays(P.today, 9);
     $('#clearSample').hidden = !S.sample;
     const gb = $('#openGoogle');
-    gb.textContent = googleLabel();
+    const gl = googleLabel();
+    gb.textContent = gl.text;
+    gb.classList.toggle('okcheck', !!gl.ok);
+    gb.title = gl.title || '';
+    gb.setAttribute('aria-label', gl.title || gl.text);
     gb.classList.toggle('warn', S.google.connected && !tokenValid() && !G.syncing);
   }
   function renderAll() {
     replan();
     if (view.date < P.today) view.date = P.today;
-    renderHeader(); renderSummary(); renderNow(); renderAgenda(); renderTasks(); renderMails(); renderModal();
+    renderHeader(); renderSummary(); renderNow(); renderAgenda(); renderTasks(); renderMails(); renderSums(); renderModal();
   }
 
   function updateTimers() {
@@ -1176,6 +1785,9 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
 
   /* ---------- avvio ---------- */
   function init() {
+    applyTheme();
+    initPanels();
+    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
     $('#prev').addEventListener('click', () => { view.date = L.addDays(view.date, -1); renderAll(); });
     $('#next').addEventListener('click', () => { view.date = L.addDays(view.date, 1); renderAll(); });
     $('#today').addEventListener('click', () => { view.date = L.ymd(new Date()); renderAll(); });
@@ -1204,21 +1816,9 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
       e.preventDefault();
       const start = $('#eStart').value, end = $('#eEnd').value;
       if (L.toMin(end) <= L.toMin(start)) { toast('L\'ora di fine deve essere dopo l\'inizio.'); return; }
-      addEvent({ title: $('#eTitle').value.trim(), date: $('#eDate').value, start, end });
+      addEvent({ title: $('#eTitle').value.trim(), date: $('#eDate').value, start, end, origin: 'app' });
       $('#eTitle').value = '';
-    });
-    $('#ics').addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const evs = L.parseICS(String(r.result));
-        evs.forEach((ev) => S.events.push({ id: uid(), ...ev }));
-        commit();
-        toast(evs.length ? `Importati ${evs.length} appuntamenti` : 'Nessun evento singolo con orario trovato nel file');
-      };
-      r.readAsText(f);
-      e.target.value = '';
+      afterLocalChange();
     });
     $('#clearSample').addEventListener('click', () => {
       S.tasks = S.tasks.filter((t) => !t.sample); S.events = S.events.filter((x) => !x.sample); S.mails = S.mails.filter((m) => !m.sample);
@@ -1241,7 +1841,7 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--bg); pa
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.__app = { get S() { return S; }, finishTask, startTask, addMail, syncGoogle };
+  window.__app = { get S() { return S; }, finishTask, startTask, addMail, syncGoogle, applyTheme, driveSync, stamp };
 })();
 
 </script>
