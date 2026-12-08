@@ -1,0 +1,55 @@
+PIANO DELLA GIORNATA - versione con Gmail e Google Calendar
+============================================================
+
+Cosa contiene questa cartella
+- index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png: l'app completa.
+  Non serve nessun programma da installare e nessun server tuo.
+
+PARTE 1 - Metterla online (5 minuti, gratuito)
+1. Vai su https://app.netlify.com/drop e trascina dentro questa cartella (decompressa).
+2. Netlify ti assegna un indirizzo del tipo https://nome-casuale.netlify.app. Annotalo.
+3. Apri l'indirizzo con Chrome o Edge e scegli "Installa app" dalla barra degli indirizzi
+   (su Mac con Safari: File > Aggiungi al Dock).
+   In alternativa puoi usare Cloudflare Pages o GitHub Pages: va bene qualunque hosting https.
+
+PARTE 2 - Creare il Client ID di Google (una volta sola, circa 10 minuti)
+Google richiede che chi legge la posta e il calendario con un'app abbia un "Client ID".
+Si crea gratis, con il tuo account:
+1. Apri https://console.cloud.google.com e crea un nuovo progetto (nome a piacere).
+2. Menu "API e servizi" > "Libreria": cerca e abilita "Gmail API" e "Google Calendar API".
+3. Menu "API e servizi" > "Schermata consenso OAuth" (o "Google Auth Platform"):
+   - tipo di utente: Esterno
+   - compila nome app e la tua email dove richiesto
+   - negli "Utenti di test" aggiungi il tuo indirizzo Gmail
+   - lascia l'app in stato "Test": non serve pubblicarla.
+4. Menu "Credenziali" > "Crea credenziali" > "ID client OAuth":
+   - tipo: Applicazione web
+   - "Origini JavaScript autorizzate": aggiungi l'indirizzo https del punto 2, senza barra finale
+     (es. https://nome-casuale.netlify.app). Per provare in locale puoi aggiungere anche http://localhost:8000
+   - non serve compilare gli "URI di reindirizzamento".
+5. Copia il Client ID (finisce con .apps.googleusercontent.com).
+
+PARTE 3 - Collegare l'app
+1. Apri l'app dal suo indirizzo https e premi "Collega Google" in alto.
+2. Incolla il Client ID e premi "Collega Google".
+3. Google mostrerà "App non verificata": è normale, perché l'app è tua e in modalità Test.
+   Premi "Avanzate" > "Vai a ... (non sicuro)" e autorizza la lettura di Gmail e Calendar.
+4. L'app sincronizza e sostituisce i dati di esempio con i tuoi.
+
+Come funziona
+- Calendario: legge gli appuntamenti dei prossimi 10 giorni dal calendario principale (compresi gli eventi
+  ricorrenti). Salta quelli di tutto il giorno, quelli rifiutati e quelli segnati come "libero".
+- Gmail: legge le mail non lette in arrivo degli ultimi 2 giorni, le classifica e le mette in coda.
+  Le vedi quando completi un task. Se leggi o archivi una mail su Gmail, esce dalla coda alla sincronizzazione successiva.
+- Sincronizza da sola ogni 5 minuti e quando riapri la finestra.
+- Sola lettura: l'app non modifica, non archivia e non invia nulla su Google.
+
+Cose da sapere
+- La sessione Google dura circa 1 ora. Poi il pulsante in alto diventa "Riconnetti Google": un clic e riparte.
+- Con l'app in modalità Test, Google può chiederti di rifare l'autorizzazione ogni tanto (circa una volta alla settimana).
+- Non funziona se apri index.html come file dal computer: Google richiede un indirizzo https:// o http://localhost.
+- Privacy: nessun server intermedio. Le richieste vanno dal tuo browser direttamente a Google.
+  Compiti e copie delle mail restano nel browser in cui usi l'app; il token di accesso vale per la sola sessione.
+- I dati non si sincronizzano tra dispositivi: Mac e Windows avranno ciascuno la propria lista di task.
+  Appuntamenti e mail, invece, arrivano uguali perché si leggono da Google.
+- Per aggiornare l'app in futuro basta ritrascinare la nuova cartella su Netlify (stesso sito).
