@@ -1,0 +1,97 @@
+PIANO DELLA GIORNATA - versione con Gmail e Google Calendar
+============================================================
+
+Cosa contiene questa cartella
+- index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png: l'app completa.
+  Non serve nessun programma da installare e nessun server tuo.
+
+PARTE 1 - Metterla online (5 minuti, gratuito)
+1. Vai su https://app.netlify.com/drop e trascina dentro questa cartella (decompressa).
+2. Netlify ti assegna un indirizzo del tipo https://nome-casuale.netlify.app. Annotalo.
+3. Apri l'indirizzo con Chrome o Edge e scegli "Installa app" dalla barra degli indirizzi
+   (su Mac con Safari: File > Aggiungi al Dock).
+   In alternativa puoi usare Cloudflare Pages o GitHub Pages: va bene qualunque hosting https.
+
+PARTE 2 - Creare il Client ID di Google (una volta sola, circa 10 minuti)
+Google richiede che chi legge la posta e il calendario con un'app abbia un "Client ID".
+Si crea gratis, con il tuo account:
+1. Apri https://console.cloud.google.com e crea un nuovo progetto (nome a piacere).
+2. Menu "API e servizi" > "Libreria": cerca e abilita "Gmail API", "Google Calendar API" e "Google Drive API".
+3. Menu "API e servizi" > "Schermata consenso OAuth" (o "Google Auth Platform"):
+   - tipo di utente: Esterno
+   - compila nome app e la tua email dove richiesto
+   - negli "Utenti di test" aggiungi il tuo indirizzo Gmail
+   - lascia l'app in stato "Test": non serve pubblicarla
+   - in "Accesso ai dati" (Ambiti) aggiungi questi tre ambiti:
+       https://www.googleapis.com/auth/gmail.readonly
+       https://www.googleapis.com/auth/calendar.events
+       https://www.googleapis.com/auth/drive.appdata
+4. Menu "Credenziali" > "Crea credenziali" > "ID client OAuth":
+   - tipo: Applicazione web
+   - "Origini JavaScript autorizzate": aggiungi l'indirizzo https del punto 2, senza barra finale
+     (es. https://nome-casuale.netlify.app). Per provare in locale puoi aggiungere anche http://localhost:8000
+   - non serve compilare gli "URI di reindirizzamento".
+5. Copia il Client ID (finisce con .apps.googleusercontent.com).
+
+Se avevi già collegato Google con una versione precedente: abilita Google Drive API (punto 2) e aggiungi l'ambito drive.appdata (punto 3), poi
+premi "Riconnetti Google" e accetta i permessi aggiornati.
+
+PARTE 3 - Collegare l'app
+1. Apri l'app dal suo indirizzo https e premi "Collega Google" in alto.
+2. Incolla il Client ID e premi "Collega Google".
+3. Google mostrerà "App non verificata": è normale, perché l'app è tua e in modalità Test.
+   Premi "Avanzate" > "Vai a ... (non sicuro)" e autorizza la lettura di Gmail e Calendar.
+4. L'app sincronizza e sostituisce i dati di esempio con i tuoi.
+
+Come funziona
+- Calendario: legge gli appuntamenti dei prossimi 10 giorni dal calendario principale (compresi gli eventi
+  ricorrenti). Salta quelli di tutto il giorno, quelli rifiutati e quelli segnati come "libero".
+  Gli appuntamenti che crei nell'app vengono scritti anche su Google Calendar, e se li elimini nell'app
+  vengono eliminati anche da Google. Se la sessione è scaduta restano "da inviare" e partono al
+  collegamento successivo. Gli appuntamenti creati su Google (etichetta "Google") si modificano su Google.
+- Gmail: legge le mail non lette in arrivo degli ultimi 2 giorni, le classifica e le mette in coda.
+  Le vedi quando completi un task. Se leggi o archivi una mail su Gmail, esce dalla coda alla sincronizzazione successiva.
+- Sincronizza da sola ogni 5 minuti e quando riapri la finestra.
+- Mail in sola lettura: l'app non archivia e non invia nulla in Gmail.
+
+Personalizzazione
+- Con l'icona a ingranaggio in alto scegli tema (automatico, chiaro, scuro) e colore principale.
+
+Cose da sapere
+- La sessione Google dura circa 1 ora. Poi il pulsante in alto diventa "Riconnetti Google": un clic e riparte.
+- Con l'app in modalità Test, Google può chiederti di rifare l'autorizzazione ogni tanto (circa una volta alla settimana).
+- Non funziona se apri index.html come file dal computer: Google richiede un indirizzo https:// o http://localhost.
+- Privacy: nessun server intermedio. Le richieste vanno dal tuo browser direttamente a Google.
+  Compiti e copie delle mail restano nel browser in cui usi l'app; il token di accesso vale per la sola sessione.
+- I dati non si sincronizzano tra dispositivi: Mac e Windows avranno ciascuno la propria lista di task.
+  Appuntamenti e mail, invece, arrivano uguali perché si leggono da Google.
+- Per aggiornare l'app in futuro basta ritrascinare la nuova cartella su Netlify (stesso sito).
+
+Novità: sincronizzazione, agenda e pannelli
+- To-do, impostazioni e stato delle mail si sincronizzano tra browser tramite una cartella nascosta di Google Drive
+  (visibile solo a questa app). Basta collegare Google nello stesso modo su ogni browser.
+- Agenda: vista "Griglia" o "Elenco". Nella griglia trascina un appuntamento per spostarlo, il bordo inferiore per
+  cambiarne la durata (con la tastiera: frecce su/giù, Alt per la durata). Lo spostamento arriva su Google Calendar.
+  Gli eventi creati su Google si possono spostare solo da Google.
+- Pannelli (Agenda, To-do, Mail, Calendario): si riducono con il pulsante dedicato, si spostano con le frecce, con
+  "altra colonna" o trascinando la maniglia. La disposizione si sincronizza.
+- Tema: Automatico (segue browser e computer), Chiaro o Scuro, dalle impostazioni.
+
+VERSIONI
+- 1.0: prima versione (to-do, mail, calendario, Gmail e Calendar).
+- 2.0: Drive sync, agenda a griglia trascinabile, pannelli riordinabili, tema automatico, nuovo logo blu e giallo,
+  spunta verde di Google collegato, import .ics rimosso. Il numero è accanto al titolo (v2.0).
+  Regola per le prossime: 2.1, 2.2 per piccoli miglioramenti; 3.0 per cambi grandi.
+
+AVERE DUE VERSIONI SU GITHUB (senza sostituire la precedente)
+Metti ogni versione in una sua cartella dello stesso repository:
+   repository/
+     index.html ... (versione 1.0, già online, non toccarla)
+     v2.0/  index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
+Indirizzi: https://TUONOME.github.io/REPO/  (1.0)   e   https://TUONOME.github.io/REPO/v2.0/  (2.0)
+1. Nel repository premi "Add file" > "Upload files".
+2. Trascina dentro la CARTELLA "v2.0" (non i singoli file): GitHub la crea mantenendo il nome.
+3. "Commit changes", attendi 1-2 minuti.
+Il Client ID di Google va bene per entrambe (l'origine è la stessa). La 2.0 usa un proprio archivio nel browser e,
+al primo avvio, COPIA i dati della 1.0 senza modificarli. Da quel momento le due versioni sono indipendenti.
+Per aggiornare in futuro la 2.x sostituisci i file dentro v2.0; per una 3.0 crea una cartella v3.0.
