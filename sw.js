@@ -1,6 +1,6 @@
 /* Service worker: tiene l'app in cache per usarla anche offline.
    La pagina principale viene prima cercata in rete, così gli aggiornamenti arrivano da soli. */
-const CACHE = 'giornata-2.0';
+const CACHE = 'giornata-2.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

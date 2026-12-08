@@ -81,17 +81,17 @@ VERSIONI
 - 1.0: prima versione (to-do, mail, calendario, Gmail e Calendar).
 - 2.0: Drive sync, agenda a griglia trascinabile, pannelli riordinabili, tema automatico, nuovo logo blu e giallo,
   spunta verde di Google collegato, import .ics rimosso. Il numero è accanto al titolo (v2.0).
+- 2.1: to-do modificabili (clic sul titolo: titolo, durata, priorità, scadenza, orario fisso), priorità
+  cambiabile dalla riga, to-do trascinabili e allungabili nella griglia dell'agenda (restano fissati a quell'orario,
+  segnati con la puntina), eliminazione dei to-do con "Annulla", completati eliminabili uno per uno o tutti insieme
+  e rimettibili da fare.
   Regola per le prossime: 2.1, 2.2 per piccoli miglioramenti; 3.0 per cambi grandi.
 
-AVERE DUE VERSIONI SU GITHUB (senza sostituire la precedente)
-Metti ogni versione in una sua cartella dello stesso repository:
+VERSIONI SU GITHUB
    repository/
-     index.html ... (versione 1.0, già online, non toccarla)
-     v2.0/  index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
-Indirizzi: https://TUONOME.github.io/REPO/  (1.0)   e   https://TUONOME.github.io/REPO/v2.0/  (2.0)
-1. Nel repository premi "Add file" > "Upload files".
-2. Trascina dentro la CARTELLA "v2.0" (non i singoli file): GitHub la crea mantenendo il nome.
-3. "Commit changes", attendi 1-2 minuti.
-Il Client ID di Google va bene per entrambe (l'origine è la stessa). La 2.0 usa un proprio archivio nel browser e,
-al primo avvio, COPIA i dati della 1.0 senza modificarli. Da quel momento le due versioni sono indipendenti.
-Per aggiornare in futuro la 2.x sostituisci i file dentro v2.0; per una 3.0 crea una cartella v3.0.
+     index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png ... versione attuale (2.x), indirizzo originale
+     v1.0/  ... la prima versione, conservata
+Indirizzi: https://TUONOME.github.io/REPO/  (versione attuale)   e   https://TUONOME.github.io/REPO/v1.0/  (1.0)
+Per aggiornare a una 2.x: "Add file" > "Upload files" dalla pagina principale del repository, trascina i FILE
+contenuti nella cartella della nuova versione (non la cartella), conferma la sostituzione, "Commit changes".
+L'app installata si aggiorna da sola alla riapertura. Per una 3.0 si può spostare la 2.x in una cartella v2.x come la 1.0.

@@ -121,11 +121,18 @@ input[type=text], input[type=number], input[type=date], input[type=time], select
 textarea { min-height: 64px; resize: vertical; }
 
 .list { display: flex; flex-direction: column; gap: 6px; }
-.trow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); }
+.trow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); }
 .trow:first-child { border-top: 0; }
 .check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); background: transparent; cursor: pointer; padding: 0; }
 .check:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); }
 .trow .title { overflow-wrap: anywhere; }
+.tlink { border: 0; background: transparent; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.tlink:hover { color: var(--accent); text-decoration: underline; }
+.trow select.prio { width: auto; padding: 4px 6px; font-size: 13px; }
+.drow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.drow .title { color: var(--ink); text-decoration: line-through; text-decoration-color: var(--muted); }
+.dtools { display: flex; justify-content: flex-end; margin: 6px 0; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, var(--line)); }
 .trow .meta { font-size: 12px; color: var(--muted); }
 .trow input[type=number] { width: 64px; padding: 4px 6px; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--muted); }
@@ -157,6 +164,8 @@ label.check-l input { width: auto; }
 
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: 14px; max-width: min(520px, 92vw); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 20; }
 #toast.show { opacity: 1; }
+#toast.act { pointer-events: auto; display: flex; gap: 12px; align-items: center; }
+#toast .tact { border: 0; background: transparent; color: inherit; font: 600 14px var(--font-body); text-decoration: underline; cursor: pointer; padding: 0; }
 footer.note { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 520px) { .row { grid-template-columns: 78px minmax(0, 1fr); } .row .btn { grid-column: 2; justify-self: start; } .timer { font-size: 32px; } }
@@ -201,6 +210,8 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
 .gblk { position: absolute; border-radius: 8px; padding: 4px 8px; overflow: hidden; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); font-size: 13px; line-height: 1.25; }
 .gblk.event { border-left-color: var(--event); background: color-mix(in srgb, var(--event) 20%, var(--surface)); cursor: grab; touch-action: none; }
 .gblk.event.locked { cursor: default; touch-action: auto; }
+.gblk.task.movable { cursor: grab; touch-action: none; }
+.gblk.task.pinned { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
 .gblk.break { border-left-color: var(--line); background: var(--bg); color: var(--muted); }
 .gblk.active { outline: 2px solid var(--accent); }
 .gblk.past { opacity: 0.55; }
@@ -225,7 +236,7 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><svg class="logo" width="44" height="44" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><rect x="110" y="120" width="292" height="62" rx="18" fill="#fff"/><rect x="110" y="206" width="200" height="62" rx="18" fill="#fff" opacity=".78"/><rect x="110" y="292" width="250" height="62" rx="18" fill="#fff" opacity=".55"/><circle cx="378" cy="381" r="46" fill="#f5b800"/><path d="M356 381l16 16 28-32" stroke="#1d4ed8" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Piano della giornata <small class="ver">v2.0</small></h1><span id="dateLabel"></span></div></div>
+    <div class="brand"><svg class="logo" width="44" height="44" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><rect x="110" y="120" width="292" height="62" rx="18" fill="#fff"/><rect x="110" y="206" width="200" height="62" rx="18" fill="#fff" opacity=".78"/><rect x="110" y="292" width="250" height="62" rx="18" fill="#fff" opacity=".55"/><circle cx="378" cy="381" r="46" fill="#f5b800"/><path d="M356 381l16 16 28-32" stroke="#1d4ed8" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Piano della giornata <small class="ver">v2.1</small></h1><span id="dateLabel"></span></div></div>
     <nav class="nav" aria-label="Giorno">
       <button type="button" class="btn" id="prev" aria-label="Giorno precedente">‹</button>
       <button type="button" class="btn" id="today">Oggi</button>
@@ -410,7 +421,10 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
     const adj = (t) => Math.max(5, Math.ceil((t.est * factor) / 5) * 5);
     const pending = state.tasks.filter((t) => !t.done);
     const active = pending.find((t) => t.id === state.activeId) || null;
-    const queue = pending.filter((t) => t !== active).sort(cmpTasks(today));
+    /* task con orario fisso (spostati a mano nella griglia): restano dove li hai messi */
+    const isPinned = (t) => t !== active && !!t.fixDate && t.fixDate >= today && Number.isFinite(t.fixStart);
+    const pinned = pending.filter(isPinned);
+    const queue = pending.filter((t) => t !== active && !isPinned(t)).sort(cmpTasks(today));
     const rem = {};
     queue.forEach((t) => { rem[t.id] = adj(t); });
     const buf = Number(s.buffer) || 0;
@@ -444,6 +458,13 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
         res.placements[active.id] = [{ date, start: a, end: a + r }];
         planned += r;
       }
+      pinned.filter((t) => t.fixDate === date).forEach((t) => {
+        const a = t.fixStart, b = Math.min(1440, a + Math.max(5, t.est));
+        items.push({ kind: 'task', pinned: true, start: a, end: b, ref: t });
+        busy.push([a, b]);
+        res.placements[t.id] = [{ date, start: a, end: b }];
+        planned += b - a;
+      });
 
       const slots = freeSlots(ws, we, busy);
       res.free[date] = slots.reduce((n, x) => n + x[1] - x[0], 0);
@@ -476,6 +497,10 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
       res.planned[date] = planned;
     }
 
+    pinned.forEach((t) => {
+      if (!res.placements[t.id]) res.unplaced.push(t);
+      else if (t.due && t.fixDate > t.due) res.late[t.id] = true;
+    });
     queue.forEach((t) => {
       if (rem[t.id] > 0) res.unplaced.push(t);
       const p = res.placements[t.id];
@@ -710,9 +735,10 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
 (function (root) {
   'use strict';
 
-  const FIELDS = ['id', 'title', 'est', 'prio', 'due', 'done', 'doneAt', 'spent', 'created', 'mailId', 'mod'];
+  const FIELDS = ['id', 'title', 'est', 'prio', 'due', 'done', 'doneAt', 'spent', 'created', 'mailId', 'mod', 'fixDate', 'fixStart'];
   const pickTask = (t) => { const o = {}; FIELDS.forEach((k) => { o[k] = t[k] === undefined ? null : t[k]; }); return o; };
-  const taskHash = (t) => JSON.stringify([t.title, t.est, t.prio, t.due || '', !!t.done, t.doneAt || 0, Math.round(t.spent || 0), t.mailId || null]);
+  const taskHash = (t) => JSON.stringify([t.title, t.est, t.prio, t.due || '', !!t.done, t.doneAt || 0, Math.round(t.spent || 0), t.mailId || null]
+    .concat(t.fixDate ? [t.fixDate, t.fixStart] : [])); // l'orario fisso entra nell'impronta solo se c'è: i task della 2.0 non risultano modificati
   const sortObj = (o) => { const r = {}; Object.keys(o || {}).sort().forEach((k) => { r[k] = o[k]; }); return r; };
 
   /* documento salvato su Drive, con chiavi in ordine fisso per poter confrontare due versioni */
@@ -890,6 +916,31 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
     toast(real ? `Completato in ${fmtDur(real)} (stima ${fmtDur(t.est)})` : 'Task completato');
     if (queued) openModal('mails', `Hai completato "${t.title}". Nel frattempo sono arrivate ${queued} mail: gestiscile ora oppure torna al lavoro.`);
   }
+  /* elimina uno o più task, con possibilità di annullare */
+  function deleteTasks(ids, msg) {
+    const set = new Set(ids);
+    const gone = S.tasks.filter((t) => set.has(t.id));
+    if (!gone.length) return;
+    if (set.has(S.activeId)) { pauseActive(); S.activeId = null; }
+    S.tasks = S.tasks.filter((t) => !set.has(t.id));
+    commit();
+    toast(msg || (gone.length === 1 ? `Eliminato: ${gone[0].title}` : `Eliminati ${gone.length} task`), 'Annulla', () => {
+      gone.forEach((t) => { delete S.drive.tomb[t.id]; t._h = null; t.startedAt = null; }); // torna come modifica nuova, così vince anche su Drive
+      S.tasks = S.tasks.concat(gone.filter((t) => !S.tasks.some((x) => x.id === t.id)));
+      commit();
+    });
+  }
+  function restoreTask(id) {
+    const t = S.tasks.find((x) => x.id === id);
+    if (!t || !t.done) return;
+    t.done = false; t.doneAt = null;
+    commit();
+    toast(`Di nuovo da fare: ${t.title}`);
+  }
+  function updateTask(t, o) { Object.assign(t, o); commit(); }
+  /* task fissato a un orario dalla griglia: data del giorno mostrato, inizio e durata scelti */
+  function pinTask(t, date, start, est) { t.fixDate = date; t.fixStart = start; if (est) t.est = est; commit(); }
+
   function addTask(o) {
     S.tasks.push({ id: uid(), title: o.title, est: o.est, prio: o.prio, due: o.due || '', done: false, spent: 0, startedAt: null, created: Date.now(), mailId: o.mailId || null });
     commit();
@@ -1215,11 +1266,14 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
   function commit() { stamp(); save(); renderAll(); scheduleDrive(); }
 
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, actLabel, act) {
     const t = $('#toast');
-    t.textContent = msg; t.classList.add('show');
+    t.replaceChildren(h('span', null, msg));
+    t.classList.toggle('act', !!act);
+    if (act) t.append(h('button', { type: 'button', class: 'tact', onclick: () => { t.classList.remove('show', 'act'); act(); } }, actLabel));
+    t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+    toastTimer = setTimeout(() => t.classList.remove('show', 'act'), act ? 6000 : 3500);
   }
 
   /* ---------- render: riepilogo ---------- */
@@ -1317,28 +1371,32 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
     box.append(
       h('button', { type: 'button', class: 'btn small' + (cur === 'grid' ? ' on' : ''), 'aria-pressed': String(cur === 'grid'), onclick: () => set('grid') }, 'Griglia'),
       h('button', { type: 'button', class: 'btn small' + (cur === 'list' ? ' on' : ''), 'aria-pressed': String(cur === 'list'), onclick: () => set('list') }, 'Elenco'),
-      cur === 'grid' ? h('span', { class: 'm hint', style: 'margin:0 0 0 6px;align-self:center' }, 'Trascina un appuntamento per spostarlo, il bordo inferiore per cambiarne la durata.') : null);
+      cur === 'grid' ? h('span', { class: 'm hint', style: 'margin:0 0 0 6px;align-self:center' }, 'Trascina appuntamenti e to-do per spostarli, il bordo inferiore per cambiarne la durata. Clic su un to-do per modificarlo.') : null);
   }
 
-  function enableDrag(el, e) {
-    let mode = null, y0 = 0, s0 = 0, e0 = 0, ns = 0, ne = 0;
+  /* trascinamento nella griglia: o = { start, end } in minuti, apply(ns, ne) salva, onTap() per un clic senza spostamento */
+  function enableDrag(el, o, apply, onTap) {
+    let mode = null, y0 = 0, s0 = 0, e0 = 0, ns = 0, ne = 0, moved = false;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const sel = el.dataset.eid ? `.gblk[data-eid="${el.dataset.eid}"]` : `.gblk[data-tid="${el.dataset.tid}"]`;
     const paint = () => {
       const t = el.querySelector('.gm');
       el.style.top = (ns - el.__rs) * PX + 'px';
       el.style.height = Math.max(20, (ne - ns) * PX) + 'px';
       if (t) t.textContent = `${L.toHHMM(ns)}–${L.toHHMM(ne)}`;
     };
-    const finish = (apply) => {
+    const finish = (ok) => {
       if (!mode) return;
       mode = null; view.dragging = false;
       el.classList.remove('dragging');
-      if (apply && (ns !== s0 || ne !== e0)) moveEvent(e, ns, ne); else renderAgenda();
+      if (ok && (ns !== s0 || ne !== e0)) apply(ns, ne);
+      else { renderAgenda(); if (ok && !moved && onTap) onTap(); }
     };
     el.addEventListener('pointerdown', (ev) => {
-      if (ev.button > 0 || ev.target.closest('.gdel')) return;
+      if (ev.button > 0 || ev.target.closest('button')) return;
       mode = ev.target.classList.contains('grs') ? 'resize' : 'move';
-      y0 = ev.clientY; s0 = ns = L.toMin(e.start); e0 = ne = L.toMin(e.end);
+      moved = false;
+      y0 = ev.clientY; s0 = ns = o.start; e0 = ne = o.end;
       view.dragging = true;
       try { el.setPointerCapture(ev.pointerId); } catch (err) { /* ignora */ }
       el.classList.add('dragging');
@@ -1347,21 +1405,23 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
     });
     el.addEventListener('pointermove', (ev) => {
       if (!mode) return;
+      if (Math.abs(ev.clientY - y0) > 3) moved = true;
       const dm = Math.round((ev.clientY - y0) / PX / 5) * 5;
       if (mode === 'move') { ns = clamp(s0 + dm, 0, 1440 - (e0 - s0)); ne = ns + (e0 - s0); }
-      else { ns = s0; ne = clamp(e0 + dm, s0 + 5, 1439); }
+      else { ns = s0; ne = clamp(e0 + dm, s0 + 5, 1440); }
       paint();
     });
     el.addEventListener('pointerup', () => finish(true));
     el.addEventListener('pointercancel', () => finish(false));
     el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && onTap && ev.target === el) { ev.preventDefault(); onTap(); return; }
       if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
       ev.preventDefault();
       const step = (ev.shiftKey ? 15 : 5) * (ev.key === 'ArrowUp' ? -1 : 1);
-      const a = L.toMin(e.start), b = L.toMin(e.end);
-      if (ev.altKey) { const nb = Math.max(a + 5, Math.min(1439, b + step)); if (nb !== b) moveEvent(e, a, nb); }
-      else { const na = Math.max(0, Math.min(1440 - (b - a), a + step)); if (na !== a) moveEvent(e, na, na + (b - a)); }
-      const again = document.querySelector(`.gblk[data-eid="${e.id}"]`); if (again) again.focus();
+      const a = o.start, b = o.end;
+      if (ev.altKey) { const nb = Math.max(a + 5, Math.min(1440, b + step)); if (nb !== b) apply(a, nb); }
+      else { const na = Math.max(0, Math.min(1440 - (b - a), a + step)); if (na !== a) apply(na, na + (b - a)); }
+      const again = document.querySelector(sel); if (again) again.focus();
     });
   }
 
@@ -1383,14 +1443,29 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
       locked ? null : h('button', { type: 'button', class: 'gdel', 'aria-label': 'Elimina ' + e.title, onclick: () => deleteEvent(e) }, '×'),
       locked ? null : h('div', { class: 'grs' }));
       el.__rs = rs;
-      if (!locked) enableDrag(el, e);
+      if (!locked) enableDrag(el, it, (ns, ne) => moveEvent(e, ns, ne));
       return el;
     }
     const t = it.ref;
-    return h('div', { class: cls, style },
-      h('div', { class: 'gt' }, t.title),
-      h('div', { class: 'gm' }, `${label} · ${fmtDur(it.end - it.start)}`),
-      !it.active && view.date === P.today ? h('button', { type: 'button', class: 'gplay', 'aria-label': 'Avvia ' + t.title, onclick: () => startTask(t.id) }, '▶') : null);
+    const movable = !it.active;
+    const el = h('div', {
+      class: cls + (movable ? ' movable' : '') + (it.pinned ? ' pinned' : ''), style, tabindex: '0', 'data-tid': t.id,
+      'aria-label': `${t.title}, ${label}${it.pinned ? ', orario fisso' : ''}`,
+      title: movable ? 'Trascina per fissare l\'orario, il bordo inferiore per cambiare la durata. Clic per modificare.' : 'Task in corso. Clic per modificare.',
+    },
+    h('div', { class: 'gt' }, (it.pinned ? '📌 ' : '') + t.title),
+    h('div', { class: 'gm' }, `${label} · ${fmtDur(it.end - it.start)}`),
+    !it.active && view.date === P.today ? h('button', { type: 'button', class: 'gplay', 'aria-label': 'Avvia ' + t.title, onclick: () => startTask(t.id) }, '▶') : null,
+    movable ? h('div', { class: 'grs' }) : null);
+    el.__rs = rs;
+    if (movable) {
+      // spostare fissa il task a quell'orario; allungare o accorciare cambia la durata dell'intero task
+      enableDrag(el, it, (ns, ne) => pinTask(t, view.date, ns, Math.max(5, t.est + (ne - ns) - (it.end - it.start))), () => openTaskEdit(t));
+    } else {
+      el.addEventListener('click', (ev) => { if (!ev.target.closest('button')) openTaskEdit(t); });
+      el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === el) openTaskEdit(t); });
+    }
+    return el;
   }
 
   function renderGrid(box, items, isToday, nowMin) {
@@ -1477,9 +1552,10 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
     const tags = [];
     if (it.active) tags.push(h('span', { class: 'tag ok' }, 'In corso'));
     if (it.part) tags.push(h('span', { class: 'tag' }, 'Parte di un task lungo'));
+    if (it.pinned) tags.push(h('span', { class: 'tag' }, 'Orario fisso'));
     if (P.late[t.id]) tags.push(h('span', { class: 'tag bad' }, 'Oltre la scadenza'));
     return h('div', { class: 'row task' + (it.active ? ' active' : '') + (past ? ' past' : '') }, time,
-      h('div', { class: 'b' }, h('strong', null, t.title), tags,
+      h('div', { class: 'b' }, h('button', { type: 'button', class: 'tlink', onclick: () => openTaskEdit(t) }, h('strong', null, t.title)), tags,
         h('div', { class: 'm' }, `${fmtDur(it.end - it.start)} · priorità ${PRIO[t.prio].toLowerCase()}`)),
       !it.active && view.date === P.today ? btn('Avvia', () => startTask(t.id), 'small') : null);
   }
@@ -1498,20 +1574,30 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
     for (const t of pend) {
       const p = P.placements[t.id];
       const when = p ? `${p[0].date === P.today ? 'oggi' : fmtDate(p[0].date, { weekday: 'short', day: 'numeric' })} ${L.toHHMM(p[0].start)}` : 'oltre 10 giorni';
+      const prioSel = h('select', { class: 'prio', 'aria-label': 'Priorità di ' + t.title, onchange: (ev) => updateTask(t, { prio: Number(ev.target.value) }) },
+        [3, 2, 1].map((v) => h('option', { value: String(v), selected: t.prio === v }, PRIO[v])));
       box.append(h('div', { class: 'trow' },
         h('button', { type: 'button', class: 'check', 'aria-label': `Completa: ${t.title}`, onclick: () => finishTask(t.id) }),
         h('div', null,
-          h('div', { class: 'title' }, t.title),
-          h('div', { class: 'meta' }, h('span', { class: 'dot p' + t.prio }), `${PRIO[t.prio]} · ${when}`,
+          h('div', { class: 'title' }, h('button', { type: 'button', class: 'tlink', title: 'Modifica', onclick: () => openTaskEdit(t) }, t.title)),
+          h('div', { class: 'meta' }, h('span', { class: 'dot p' + t.prio }), `${PRIO[t.prio]} · ${t.fixDate && p ? '📌 ' : ''}${when}`,
             t.due ? ` · scade ${fmtDate(t.due, { day: 'numeric', month: 'short' })}` : '',
             P.late[t.id] ? h('span', { class: 'tag bad' }, 'in ritardo') : null)),
-        h('input', { type: 'number', min: '5', step: '5', value: String(t.est), 'aria-label': 'Durata in minuti', onchange: (ev) => { const v = Math.max(5, parseInt(ev.target.value, 10) || t.est); t.est = v; commit(); } }),
-        btn('✕', () => { if (S.activeId === t.id) S.activeId = null; S.tasks = S.tasks.filter((x) => x.id !== t.id); commit(); }, 'small ghost')));
+        prioSel,
+        h('input', { type: 'number', min: '5', step: '5', value: String(t.est), 'aria-label': 'Durata in minuti', onchange: (ev) => { const v = Math.max(5, parseInt(ev.target.value, 10) || t.est); updateTask(t, { est: v }); } }),
+        h('button', { type: 'button', class: 'btn small ghost', title: 'Elimina', 'aria-label': 'Elimina ' + t.title, onclick: () => deleteTasks([t.id]) }, '✕')));
     }
     const done = S.tasks.filter((t) => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
     if (done.length) {
-      box.append(h('details', { class: 'more' }, h('summary', null, `Completati (${done.length})`),
-        ...done.slice(0, 15).map((t) => h('div', { class: 'meta', style: 'padding:4px 0' }, `${t.title} · stima ${fmtDur(t.est)}${t.spent >= 60 ? `, reale ${fmtDur(Math.round(t.spent / 60))}` : ''}`))));
+      const det = h('details', { class: 'more' }, h('summary', null, `Completati (${done.length})`),
+        h('div', { class: 'dtools' }, btn('Elimina tutti i completati', () => deleteTasks(done.map((t) => t.id), `Eliminati ${done.length} task completati`), 'small danger')),
+        ...done.map((t) => h('div', { class: 'drow' },
+          h('div', null, h('span', { class: 'title' }, t.title), ` · stima ${fmtDur(t.est)}${t.spent >= 60 ? `, reale ${fmtDur(Math.round(t.spent / 60))}` : ''}`),
+          h('button', { type: 'button', class: 'btn small ghost', title: 'Rimetti da fare', 'aria-label': 'Rimetti da fare: ' + t.title, onclick: () => restoreTask(t.id) }, '↺'),
+          h('button', { type: 'button', class: 'btn small ghost', title: 'Elimina', 'aria-label': 'Elimina ' + t.title, onclick: () => deleteTasks([t.id]) }, '✕'))));
+      det.open = !!view.doneOpen;
+      det.addEventListener('toggle', () => { view.doneOpen = det.open; });
+      box.append(det);
     }
     const f = L.learningFactor(S.tasks);
     $('#learnNote').textContent = f === 1 ? '' : `tendi a ${f > 1 ? 'sforare' : 'anticipare'} del ${Math.round(Math.abs(f - 1) * 100)}%${S.settings.autoCorrect ? ' (corretto)' : ''}`;
@@ -1562,12 +1648,55 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
         h('div', { class: 'foot' },
           nx && !activeTask() ? btn(`Avvia: ${nx.t.title.slice(0, 40)}`, () => { view.modal = null; startTask(nx.t.id); renderModal(); }, 'primary') : null,
           btn('Chiudi', closeModal)));
+    } else if (view.modal === 'task') {
+      sheet = taskSheet();
+      if (!sheet) { view.modal = null; box.hidden = true; return; }
     } else if (view.modal === 'google') {
       sheet = googleSheet();
     } else {
       sheet = settingsSheet();
     }
     box.append(sheet);
+  }
+
+  function openTaskEdit(t) { view.taskId = t.id; openModal('task'); }
+
+  function taskSheet() {
+    const t = S.tasks.find((x) => x.id === view.taskId);
+    if (!t) return null;
+    const p = P.placements[t.id];
+    const fixed = !!t.fixDate;
+    const fx = h('input', { id: 'kFix', type: 'checkbox', checked: fixed });
+    const fd = h('input', { id: 'kFd', type: 'date', value: t.fixDate || (p ? p[0].date : view.date) });
+    const fs = h('input', { id: 'kFs', type: 'time', step: '300', value: Number.isFinite(t.fixStart) ? L.toHHMM(t.fixStart) : (p ? L.toHHMM(p[0].start) : S.settings.workStart) });
+    const sync = () => { fd.disabled = fs.disabled = !fx.checked; };
+    fx.addEventListener('change', sync); sync();
+    const sheet = h('form', { class: 'sheet', role: 'dialog', 'aria-label': 'Modifica to-do', onsubmit: (ev) => {
+      ev.preventDefault();
+      const g = (id) => sheet.querySelector('#' + id);
+      const title = g('kTitle').value.trim();
+      if (!title) { g('kTitle').focus(); return; }
+      const o = { title, est: Math.max(5, parseInt(g('kEst').value, 10) || t.est), prio: Number(g('kPrio').value), due: g('kDue').value || '' };
+      if (fx.checked && fd.value && fs.value) { o.fixDate = fd.value; o.fixStart = L.toMin(fs.value); }
+      else { o.fixDate = null; o.fixStart = null; }
+      view.modal = null; renderModal();
+      updateTask(t, o);
+      toast('To-do aggiornato');
+    } },
+    h('h2', null, t.done ? 'To-do completato' : 'Modifica to-do'),
+    h('div', { class: 'settings-grid' },
+      h('label', { class: 'f full' }, 'Titolo', h('input', { id: 'kTitle', type: 'text', required: true, maxlength: '140', value: t.title })),
+      h('label', { class: 'f' }, 'Durata (minuti)', h('input', { id: 'kEst', type: 'number', min: '5', step: '5', value: String(t.est) })),
+      h('label', { class: 'f' }, 'Priorità', h('select', { id: 'kPrio' }, [3, 2, 1].map((v) => h('option', { value: String(v), selected: t.prio === v }, PRIO[v])))),
+      h('label', { class: 'f' }, 'Scadenza', h('input', { id: 'kDue', type: 'date', value: t.due || '' })),
+      h('label', { class: 'check-l full' }, fx, 'Orario fisso (altrimenti lo sceglie l\'app nei momenti liberi)'),
+      h('label', { class: 'f' }, 'Giorno', fd),
+      h('label', { class: 'f' }, 'Inizio', fs)),
+    h('div', { class: 'foot' },
+      h('button', { type: 'button', class: 'btn danger', style: 'margin-right:auto', onclick: () => { view.modal = null; renderModal(); deleteTasks([t.id]); } }, 'Elimina'),
+      btn('Annulla', closeModal), h('button', { type: 'submit', class: 'btn primary' }, 'Salva')));
+    setTimeout(() => { const i = sheet.querySelector('#kTitle'); if (i) i.focus(); }, 0);
+    return sheet;
   }
 
   function settingsSheet() {
@@ -1772,7 +1901,8 @@ input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var
   function renderAll() {
     replan();
     if (view.date < P.today) view.date = P.today;
-    renderHeader(); renderSummary(); renderNow(); renderAgenda(); renderTasks(); renderMails(); renderSums(); renderModal();
+    renderHeader(); renderSummary(); renderNow(); renderAgenda(); renderTasks(); renderMails(); renderSums();
+    if (!(view.modal === 'task' || view.modal === 'settings') || $('#modal').hidden) renderModal(); // non cancellare un modulo mentre lo compili
   }
 
   function updateTimers() {
